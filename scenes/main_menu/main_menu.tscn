@@ -50,11 +50,16 @@ layout_mode = 2
 custom_minimum_size = Vector2(280, 48)
 text = "开始游戏"
 
+[node name="BattleTestButton" type="Button" parent="CenterContainer/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 48)
+text = "战斗测试（M2）"
+
 [node name="QuitButton" type="Button" parent="CenterContainer/VBox"]
 layout_mode = 2
 custom_minimum_size = Vector2(280, 48)
 text = "退出"
 
 [connection signal="pressed" from="CenterContainer/VBox/StartButton" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="CenterContainer/VBox/BattleTestButton" to="." method="_on_battle_test_pressed"]
 [connection signal="pressed" from="CenterContainer/VBox/QuitButton" to="." method="_on_quit_pressed"]
-

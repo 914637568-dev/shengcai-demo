@@ -1,0 +1,131 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/battle/battle.gd" id="1_battle"]
+
+[node name="Battle" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_battle")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.09, 0.06, 0.07, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 20
+
+[node name="Root" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TopBar" type="HBoxContainer" parent="Margin/Root"]
+layout_mode = 2
+
+[node name="PlayerPanel" type="VBoxContainer" parent="Margin/Root/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="PlayerNameLabel" type="Label" parent="Margin/Root/TopBar/PlayerPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.79, 0.64, 0.16, 1)
+theme_override_font_sizes/font_size = 22
+text = "调查官"
+
+[node name="PlayerHpLabel" type="Label" parent="Margin/Root/TopBar/PlayerPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "生命：0 / 0"
+
+[node name="PlayerBlockLabel" type="Label" parent="Margin/Root/TopBar/PlayerPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "格挡：0"
+
+[node name="EnergyLabel" type="Label" parent="Margin/Root/TopBar/PlayerPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "能量：0 / 0"
+
+[node name="SpacerLeft" type="Control" parent="Margin/Root/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="EndTurnButton" type="Button" parent="Margin/Root/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(180, 56)
+size_flags_vertical = 4
+text = "结束回合"
+
+[node name="SpacerRight" type="Control" parent="Margin/Root/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="EnemyPanel" type="VBoxContainer" parent="Margin/Root/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="EnemyNameLabel" type="Label" parent="Margin/Root/TopBar/EnemyPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.35, 0.3, 1)
+theme_override_font_sizes/font_size = 22
+text = "敌人"
+horizontal_alignment = 2
+
+[node name="EnemyHpLabel" type="Label" parent="Margin/Root/TopBar/EnemyPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "生命：0 / 0"
+horizontal_alignment = 2
+
+[node name="EnemyBlockLabel" type="Label" parent="Margin/Root/TopBar/EnemyPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "格挡：0"
+horizontal_alignment = 2
+
+[node name="TurnLabel" type="Label" parent="Margin/Root"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.79, 0.64, 0.16, 1)
+theme_override_font_sizes/font_size = 20
+text = "第 1 回合 · 玩家行动中"
+horizontal_alignment = 1
+
+[node name="LogLabel" type="Label" parent="Margin/Root"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.75, 0.72, 0.68, 1)
+theme_override_font_sizes/font_size = 15
+text = ""
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="HandBox" type="HBoxContainer" parent="Margin/Root"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+alignment = 1

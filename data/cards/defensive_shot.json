@@ -1,0 +1,11 @@
+{
+  "id": "defensive_shot",
+  "display_name": "防御性射击",
+  "cost": 2,
+  "rarity": "starter",
+  "type": "attack",
+  "damage": 6,
+  "block": 6,
+  "description": "造成 6 点伤害，获得 6 点格挡。",
+  "tags": ["远程", "战术"]
+}

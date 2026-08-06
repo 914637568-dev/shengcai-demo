@@ -1,0 +1,130 @@
+## 战斗控制器：纯逻辑状态机（PlayerTurn → EnemyTurn → Victory/Defeat）。
+## 不依赖场景树与 Autoload，可在 headless 下完整模拟一局。
+## M2 只实现：抽牌/弃牌/能量/格挡循环 + 单体出牌结算；
+## 意图系统（M3）、多目标与状态（M4）在此扩展。
+class_name BattleController
+extends RefCounted
+
+signal card_played(card: CardData)
+signal log_message(text: String)
+signal state_changed(state: int)
+signal hand_changed
+signal player_changed
+signal enemy_changed(enemy_index: int)
+signal battle_finished(victory: bool)
+
+enum State { PLAYER_TURN, ENEMY_TURN, VICTORY, DEFEAT }
+
+const DEFAULT_MAX_ENERGY := 3
+const DEFAULT_CARDS_PER_TURN := 5
+
+var player: Combatant
+var enemies: Array[Combatant] = []
+var deck: Deck
+var state: int = State.PLAYER_TURN
+var turn_number: int = 0
+var energy: int = 0
+var max_energy: int = DEFAULT_MAX_ENERGY
+var cards_per_turn: int = DEFAULT_CARDS_PER_TURN
+
+func _init(
+	p_player: Combatant,
+	p_enemies: Array[Combatant],
+	starting_deck: Array[CardData],
+	shuffle_deck: bool = true
+) -> void:
+	player = p_player
+	enemies = p_enemies
+	deck = Deck.new()
+	deck.setup(starting_deck, shuffle_deck)
+	_start_player_turn()
+
+## 打出第 index 张手牌；返回是否成功（回合/能量/索引校验失败返回 false）
+func play_card(hand_index: int) -> bool:
+	if state != State.PLAYER_TURN:
+		log_message.emit("现在不是玩家回合")
+		return false
+	if hand_index < 0 or hand_index >= deck.hand.size():
+		return false
+
+	var card: CardData = deck.hand[hand_index]
+	if energy < card.cost:
+		log_message.emit("能量不足：「%s」需要 %d 点" % [card.display_name, card.cost])
+		return false
+
+	energy -= card.cost
+	deck.discard_card(hand_index)
+
+	if card.damage > 0:
+		var target := _get_primary_enemy()
+		if target != null:
+			var dealt := target.take_damage(card.damage)
+			log_message.emit(
+				"打出「%s」：对%s造成 %d 点伤害" % [card.display_name, target.display_name, dealt]
+			)
+			enemy_changed.emit(enemies.find(target))
+	if card.block > 0:
+		player.gain_block(card.block)
+		log_message.emit("打出「%s」：获得 %d 点格挡" % [card.display_name, card.block])
+
+	card_played.emit(card)
+	hand_changed.emit()
+	player_changed.emit()
+	_check_victory()
+	return true
+
+## 结束玩家回合：弃光手牌，进入敌人行动阶段
+func end_player_turn() -> void:
+	if state != State.PLAYER_TURN:
+		return
+	deck.discard_hand()
+	hand_changed.emit()
+	state = State.ENEMY_TURN
+	state_changed.emit(state)
+	_enemy_phase()
+
+func _start_player_turn() -> void:
+	turn_number += 1
+	player.clear_block()
+	energy = max_energy
+	state = State.PLAYER_TURN
+	deck.draw(cards_per_turn)
+	state_changed.emit(state)
+	player_changed.emit()
+	log_message.emit("第 %d 回合开始：手牌 %d 张，能量 %d 点" % [
+		turn_number, deck.hand.size(), energy
+	])
+
+## M2 敌人固定行动：每个存活敌人攻击一次；M3 换成意图驱动的行动序列
+func _enemy_phase() -> void:
+	for enemy in enemies:
+		if enemy.is_dead():
+			continue
+		if enemy.base_damage > 0:
+			var dealt := player.take_damage(enemy.base_damage)
+			log_message.emit("%s 攻击：对玩家造成 %d 点伤害" % [enemy.display_name, dealt])
+	player_changed.emit()
+
+	if player.is_dead():
+		state = State.DEFEAT
+		log_message.emit("战斗失败……")
+		state_changed.emit(state)
+		battle_finished.emit(false)
+		return
+	_start_player_turn()
+
+func _check_victory() -> void:
+	for enemy in enemies:
+		if not enemy.is_dead():
+			return
+	state = State.VICTORY
+	log_message.emit("战斗胜利！")
+	state_changed.emit(state)
+	battle_finished.emit(true)
+
+## M2 目标选择规则：单体卡自动打第一个存活敌人；M4 多目标时改为显式选择
+func _get_primary_enemy() -> Combatant:
+	for enemy in enemies:
+		if not enemy.is_dead():
+			return enemy
+	return null
