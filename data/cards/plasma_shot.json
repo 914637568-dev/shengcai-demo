@@ -1,0 +1,15 @@
+{
+  "id": "plasma_shot",
+  "display_name": "等离子射击",
+  "cost": 2,
+  "rarity": "common",
+  "type": "attack",
+  "damage": 18,
+  "hits": 1,
+  "block": 0,
+  "description": "造成 18 点伤害，自身受到 3 点反噬伤害。",
+  "tags": ["远程", "等离子"],
+  "effects": [
+    { "type": "self_damage", "amount": 3 }
+  ]
+}

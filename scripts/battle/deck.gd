@@ -6,12 +6,15 @@ extends RefCounted
 var draw_pile: Array[CardData] = []
 var discard_pile: Array[CardData] = []
 var hand: Array[CardData] = []
+## 消耗堆：打出即移出战斗，不参与洗回（仅统计用）
+var exhausted: Array[CardData] = []
 
 ## 初始化牌库；shuffle=false 供测试构造确定顺序
 func setup(cards: Array[CardData], shuffle: bool = true) -> void:
 	draw_pile = cards.duplicate()
 	discard_pile.clear()
 	hand.clear()
+	exhausted.clear()
 	if shuffle:
 		draw_pile.shuffle()
 
@@ -31,6 +34,13 @@ func discard_card(index: int) -> void:
 	if index < 0 or index >= hand.size():
 		return
 	discard_pile.append(hand[index])
+	hand.remove_at(index)
+
+## 消耗卡：从手牌移出且不进弃牌堆
+func exhaust_from_hand(index: int) -> void:
+	if index < 0 or index >= hand.size():
+		return
+	exhausted.append(hand[index])
 	hand.remove_at(index)
 
 func discard_hand() -> void:

@@ -53,24 +53,36 @@ func play_card(hand_index: int) -> bool:
 		return false
 
 	energy -= card.cost
-	deck.discard_card(hand_index)
 
+	var total_damage := 0
 	if card.damage > 0:
 		var target := _get_primary_enemy()
 		if target != null:
-			var dealt := target.take_damage(card.damage)
+			# 多段攻击逐段结算，每段独立吃格挡
+			for i in card.hits:
+				total_damage += target.take_damage(card.damage)
 			log_message.emit(
-				"打出「%s」：对%s造成 %d 点伤害" % [card.display_name, target.display_name, dealt]
+				"打出「%s」：对%s造成 %d 点伤害" % [card.display_name, target.display_name, total_damage]
 			)
 			enemy_changed.emit(enemies.find(target))
 	if card.block > 0:
 		player.gain_block(card.block)
 		log_message.emit("打出「%s」：获得 %d 点格挡" % [card.display_name, card.block])
+	for effect in card.effects:
+		_apply_effect(card, effect)
+
+	# 去向：消耗卡移出战斗，其余进弃牌堆
+	if card.exhaust:
+		deck.exhaust_from_hand(hand_index)
+	else:
+		deck.discard_card(hand_index)
 
 	card_played.emit(card)
 	hand_changed.emit()
 	player_changed.emit()
-	_check_victory()
+	_check_player_defeat()
+	if state != State.DEFEAT:
+		_check_victory()
 	return true
 
 ## 结束玩家回合：弃光手牌，进入敌人行动阶段
@@ -121,6 +133,32 @@ func _check_victory() -> void:
 	log_message.emit("战斗胜利！")
 	state_changed.emit(state)
 	battle_finished.emit(true)
+
+## 出牌效果可能反噬玩家（如等离子射击自伤），需单独检查失败
+func _check_player_defeat() -> void:
+	if not player.is_dead() or state != State.PLAYER_TURN:
+		return
+	state = State.DEFEAT
+	log_message.emit("战斗失败……")
+	state_changed.emit(state)
+	battle_finished.emit(false)
+
+## 解析卡牌声明式效果；未实现的类型只告警，不影响整场战斗
+func _apply_effect(card: CardData, effect: Dictionary) -> void:
+	var effect_type := str(effect.get("type", ""))
+	var amount := int(effect.get("amount", 0))
+	match effect_type:
+		"draw":
+			deck.draw(amount)
+			log_message.emit("「%s」：抽 %d 张牌" % [card.display_name, amount])
+		"self_damage":
+			player.take_damage(amount)
+			log_message.emit("「%s」：自身受到 %d 点反噬伤害" % [card.display_name, amount])
+		"heal":
+			player.heal(amount)
+			log_message.emit("「%s」：恢复 %d 点生命" % [card.display_name, amount])
+		_:
+			push_warning("卡牌效果未实现：%s -> %s" % [card.id, effect_type])
 
 ## M2 目标选择规则：单体卡自动打第一个存活敌人；M4 多目标时改为显式选择
 func _get_primary_enemy() -> Combatant:

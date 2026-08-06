@@ -4,6 +4,7 @@
 extends SceneTree
 
 const CardLoader := preload("res://scripts/data/card_loader.gd")
+const CardDataScript := preload("res://scripts/cards/card_data.gd")
 const EnemyLoader := preload("res://scripts/data/enemy_loader.gd")
 const Combatant := preload("res://scripts/battle/combatant.gd")
 const Deck := preload("res://scripts/battle/deck.gd")
@@ -17,6 +18,9 @@ func _initialize() -> void:
 	_test_out_of_turn_play_rejected()
 	_test_deck_reshuffle()
 	_test_defeat()
+	_test_multi_hit_and_draw()
+	_test_heal_and_self_damage()
+	_test_exhaust()
 	if _failures == 0:
 		print("== 全部测试通过 ==")
 		quit(0)
@@ -129,3 +133,66 @@ func _test_defeat() -> void:
 	ctrl.end_player_turn()
 	_expect(ctrl.state == ctrl.State.DEFEAT, "战斗进入失败状态")
 	_expect(player.is_dead(), "玩家 HP 归零")
+
+func _test_multi_hit_and_draw() -> void:
+	print("-- 多段攻击与抽牌效果")
+	var player := Combatant.new("调查官", 80)
+	var enemy := Combatant.new("虚潮信徒", 20, 6)
+	var cards: Array[CardData] = []
+	for card_id in [
+		"chain_fang", "mind_scan",
+		"volley_shot", "volley_shot", "volley_shot", "volley_shot",
+	]:
+		cards.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
+	var ctrl := BattleController.new(player, [enemy], cards, false)
+	# 起手 5 张（pop_back 抽取），牌库只剩链齿狂斩
+	_expect(ctrl.deck.hand.size() == 5, "起手抽 5 张")
+	var scan_idx := _find_card_index(ctrl, 0, 0)
+	_expect(scan_idx >= 0, "念力感应上手")
+	_expect(ctrl.play_card(scan_idx), "打出念力感应（0 费抽 3）")
+	_expect(ctrl.deck.hand.size() == 5, "抽牌堆只剩 1 张时实际只补 1 张")
+	var fang_idx := _find_card_index(ctrl, 6, 0)
+	_expect(fang_idx >= 0, "链齿狂斩被抽上手")
+	_expect(ctrl.play_card(fang_idx), "打出链齿狂斩（6×2）")
+	_expect(enemy.hp == 8, "敌人 20 → 8（两段各 6 点伤害）")
+
+func _test_heal_and_self_damage() -> void:
+	print("-- 回血与自伤效果")
+	var player := Combatant.new("调查官", 80)
+	var enemy := Combatant.new("虚潮信徒", 20, 6)
+	var cards: Array[CardData] = []
+	for card_id in [
+		"volley_shot", "field_first_aid", "plasma_shot",
+		"volley_shot", "volley_shot", "volley_shot",
+	]:
+		cards.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
+	var ctrl := BattleController.new(player, [enemy], cards, false)
+	var plasma_idx := _find_card_index(ctrl, 18, 0)
+	_expect(plasma_idx >= 0, "等离子射击上手")
+	_expect(ctrl.play_card(plasma_idx), "打出等离子射击（2 费）")
+	_expect(enemy.hp == 2, "敌人 20 → 2")
+	_expect(player.hp == 77, "玩家 80 → 77（自伤 3 点）")
+	var heal_idx := _find_card_index(ctrl, 0, 0)
+	_expect(heal_idx >= 0, "战场急救上手")
+	_expect(ctrl.play_card(heal_idx), "打出战场急救（1 费）")
+	_expect(player.hp == 80, "恢复 8 点生命，回到上限")
+
+func _test_exhaust() -> void:
+	print("-- 消耗卡去向")
+	var player := Combatant.new("调查官", 80)
+	var enemy := Combatant.new("虚潮信徒", 20, 6)
+	var exhaust_card := CardDataScript.new()
+	exhaust_card.id = "test_exhaust"
+	exhaust_card.display_name = "测试消耗"
+	exhaust_card.cost = 0
+	exhaust_card.damage = 3
+	exhaust_card.exhaust = true
+	var filler := CardLoader.load_from_file("res://data/cards/volley_shot.json")
+	var ctrl := BattleController.new(player, [enemy], [exhaust_card, filler], false)
+	_expect(ctrl.deck.hand.size() == 2, "起手 2 张")
+	var ex_idx := _find_card_index(ctrl, 3, 0)
+	_expect(ex_idx >= 0, "消耗卡上手")
+	_expect(ctrl.play_card(ex_idx), "打出消耗卡")
+	_expect(enemy.hp == 17, "敌人 20 → 17")
+	_expect(ctrl.deck.exhausted.size() == 1, "消耗卡进入消耗堆")
+	_expect(ctrl.deck.discard_pile.is_empty(), "消耗卡不进弃牌堆")

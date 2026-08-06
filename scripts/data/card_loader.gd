@@ -40,11 +40,21 @@ static func load_from_file(path: String) -> CardData:
 	card.type = str(data.get("type", "attack")).strip_edges()
 	card.damage = int(data.get("damage", 0))
 	card.block = int(data.get("block", 0))
+	card.hits = int(data.get("hits", 1))
+	card.exhaust = bool(data.get("exhaust", false))
 	card.description = str(data.get("description", "")).strip_edges()
 
 	var raw_tags: Array = data.get("tags", [])
 	for tag in raw_tags:
 		card.tags.append(str(tag).strip_edges())
+
+	var raw_effects: Array = data.get("effects", [])
+	for effect in raw_effects:
+		if effect is Dictionary:
+			# 复制一份，避免 JSON 解析的字典被外部意外修改
+			card.effects.append(effect.duplicate())
+		else:
+			push_warning("卡牌效果项必须是对象，已忽略：%s（%s）" % [path, effect])
 
 	return card
 

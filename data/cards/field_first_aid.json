@@ -1,0 +1,15 @@
+{
+  "id": "field_first_aid",
+  "display_name": "战场急救",
+  "cost": 1,
+  "rarity": "common",
+  "type": "defense",
+  "damage": 0,
+  "hits": 1,
+  "block": 0,
+  "description": "恢复 8 点生命。",
+  "tags": ["急救"],
+  "effects": [
+    { "type": "heal", "amount": 8 }
+  ]
+}

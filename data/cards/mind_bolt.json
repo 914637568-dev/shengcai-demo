@@ -1,0 +1,12 @@
+{
+  "id": "mind_bolt",
+  "display_name": "念力闪电",
+  "cost": 1,
+  "rarity": "starter",
+  "type": "psychic",
+  "damage": 10,
+  "hits": 1,
+  "block": 0,
+  "description": "以念力轰击目标，造成 10 点伤害。",
+  "tags": ["念力"]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "laser_pistol",
+  "display_name": "激光手枪",
+  "cost": 1,
+  "rarity": "starter",
+  "type": "attack",
+  "damage": 5,
+  "hits": 1,
+  "block": 0,
+  "description": "造成 5 点伤害。",
+  "tags": ["远程", "激光"]
+}

@@ -19,6 +19,16 @@ extends Resource
 @export var damage: int = 0
 ## 基础格挡（非防御卡为 0）
 @export var block: int = 0
+## 攻击段数：总伤害 = damage × hits（如「链齿狂斩」6×2）
+@export var hits: int = 1
+## 消耗：打出后移出战斗，不进弃牌堆
+@export var exhaust: bool = false
+## 附加效果（声明式），支持 type：
+##   draw       抽 amount 张牌
+##   self_damage自身受 amount 点伤害
+##   heal       恢复 amount 点生命
+## 效果类型由战斗系统解析，未实现的类型会告警而非崩游戏
+@export var effects: Array[Dictionary] = []
 ## 卡面说明文字，直接展示给玩家
 @export var description: String = ""
 ## 标签，如 ["远程", "爆矢"]；供规则过滤与 UI 分类

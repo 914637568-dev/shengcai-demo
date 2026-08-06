@@ -1,0 +1,15 @@
+{
+  "id": "mind_scan",
+  "display_name": "念力感应",
+  "cost": 0,
+  "rarity": "starter",
+  "type": "psychic",
+  "damage": 0,
+  "hits": 1,
+  "block": 0,
+  "description": "抽 3 张牌。",
+  "tags": ["念力"],
+  "effects": [
+    { "type": "draw", "amount": 3 }
+  ]
+}

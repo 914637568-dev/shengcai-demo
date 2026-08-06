@@ -5,11 +5,14 @@ extends Control
 
 const EnemyLoader := preload("res://scripts/data/enemy_loader.gd")
 
-## 占位初始卡组：3 张基础卡 ×2，保证首回合能抽满 5 张
+## 占位初始卡组（10 张）：4 攻击 + 3 防御 + 2 念力 + 1 机动
+## 阶段 3 接入 RunState 后由玩家自选调查官决定初始卡组
 const STARTING_DECK_IDS: Array[String] = [
 	"volley_shot", "volley_shot",
 	"defensive_shot", "defensive_shot",
 	"tactical_dodge", "tactical_dodge",
+	"laser_pistol", "laser_pistol",
+	"mind_bolt", "mind_scan",
 ]
 
 @onready var player_hp_label: Label = %PlayerHpLabel
@@ -118,17 +121,34 @@ func _refresh_hand() -> void:
 		lines.append(card.display_name)
 		lines.append("%d 费" % card.cost)
 		if card.damage > 0 and card.block > 0:
-			lines.append("%d 伤 · %d 挡" % [card.damage, card.block])
+			lines.append(_damage_text(card.damage, card.hits) + " · %d 挡" % card.block)
 		elif card.damage > 0:
-			lines.append("%d 伤害" % card.damage)
+			lines.append(_damage_text(card.damage, card.hits))
 		elif card.block > 0:
 			lines.append("%d 格挡" % card.block)
+		for effect in card.effects:
+			var effect_text := _effect_text(str(effect.get("type", "")), int(effect.get("amount", 0)))
+			if not effect_text.is_empty():
+				lines.append(effect_text)
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(150, 104)
+		button.custom_minimum_size = Vector2(150, 128)
 		button.text = "\n".join(lines)
 		button.disabled = not _is_running
 		button.pressed.connect(_on_card_button_pressed.bind(i))
 		hand_box.add_child(button)
+
+func _damage_text(damage: int, hits: int) -> String:
+	return "%d×%d 伤害" % [damage, hits] if hits > 1 else "%d 伤害" % damage
+
+func _effect_text(effect_type: String, amount: int) -> String:
+	match effect_type:
+		"draw":
+			return "抽 %d 张" % amount
+		"self_damage":
+			return "自伤 %d" % amount
+		"heal":
+			return "回血 %d" % amount
+	return ""
 
 func _refresh_turn() -> void:
 	if _controller == null:
