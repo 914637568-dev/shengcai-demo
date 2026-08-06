@@ -34,6 +34,13 @@ static func load_from_file(path: String) -> EnemyData:
 	enemy.max_hp = int(data.get("max_hp", 1))
 	enemy.base_damage = int(data.get("base_damage", 0))
 	enemy.description = str(data.get("description", "")).strip_edges()
+
+	var raw_intents: Array = data.get("intents", [])
+	for intent in raw_intents:
+		if intent is Dictionary:
+			enemy.intents.append(intent.duplicate())
+		else:
+			push_warning("敌人意图项必须是对象，已忽略：%s（%s）" % [path, intent])
 	return enemy
 
 static func load_from_dir(dir_path: String) -> Array[EnemyData]:

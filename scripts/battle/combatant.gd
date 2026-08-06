@@ -11,12 +11,33 @@ var max_hp: int
 var hp: int
 var block: int = 0
 var base_damage: int = 0
+## M3：数据驱动意图序列（循环播放）；空数组时回退 base_damage 攻击
+var intents: Array[Dictionary] = []
+var intent_index: int = 0
+## 攻击加成（由 attack_buff 意图叠加，attack 结算时计入）
+var attack_buff: int = 0
 
-func _init(p_display_name: String, p_max_hp: int, p_base_damage: int = 0) -> void:
+func _init(
+	p_display_name: String,
+	p_max_hp: int,
+	p_base_damage: int = 0,
+	p_intents: Array[Dictionary] = []
+) -> void:
 	display_name = p_display_name
 	max_hp = p_max_hp
 	hp = p_max_hp
 	base_damage = p_base_damage
+	intents = p_intents
+
+## 当前意图：玩家回合调用即"预判"；无意图配置返回空字典
+func get_current_intent() -> Dictionary:
+	if intents.is_empty():
+		return {}
+	return intents[intent_index % intents.size()]
+
+func advance_intent() -> void:
+	if not intents.is_empty():
+		intent_index += 1
 
 ## 受到伤害：先吃格挡，再扣生命；返回实际造成 HP 损失的数值
 func take_damage(amount: int) -> int:

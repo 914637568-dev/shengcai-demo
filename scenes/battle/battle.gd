@@ -21,6 +21,7 @@ const STARTING_DECK_IDS: Array[String] = [
 @onready var enemy_name_label: Label = %EnemyNameLabel
 @onready var enemy_hp_label: Label = %EnemyHpLabel
 @onready var enemy_block_label: Label = %EnemyBlockLabel
+@onready var enemy_intent_label: Label = %EnemyIntentLabel
 @onready var turn_label: Label = %TurnLabel
 @onready var log_label: Label = %LogLabel
 @onready var end_turn_button: Button = %EndTurnButton
@@ -41,7 +42,7 @@ func _build_battle() -> void:
 		push_error("战斗场景初始化失败：无法加载敌人数据")
 		return
 	var enemy := Combatant.new(
-		enemy_data.display_name, enemy_data.max_hp, enemy_data.base_damage
+		enemy_data.display_name, enemy_data.max_hp, enemy_data.base_damage, enemy_data.intents
 	)
 	var starting_cards: Array[CardData] = []
 	for card_id in STARTING_DECK_IDS:
@@ -109,6 +110,11 @@ func _refresh_enemy() -> void:
 	enemy_name_label.text = enemy.display_name + ("（已倒下）" if enemy.is_dead() else "")
 	enemy_hp_label.text = "生命：%d / %d" % [enemy.hp, enemy.max_hp]
 	enemy_block_label.text = "格挡：%d" % enemy.block
+	var intent := enemy.get_current_intent()
+	if intent.is_empty():
+		enemy_intent_label.text = "意图：—"
+	else:
+		enemy_intent_label.text = "意图：%s" % str(intent.get("label", "行动"))
 
 func _refresh_hand() -> void:
 	if _controller == null:

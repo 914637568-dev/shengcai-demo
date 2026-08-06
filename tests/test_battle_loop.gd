@@ -21,6 +21,7 @@ func _initialize() -> void:
 	_test_multi_hit_and_draw()
 	_test_heal_and_self_damage()
 	_test_exhaust()
+	_test_enemy_intents()
 	if _failures == 0:
 		print("== 全部测试通过 ==")
 		quit(0)
@@ -196,3 +197,38 @@ func _test_exhaust() -> void:
 	_expect(enemy.hp == 17, "敌人 20 → 17")
 	_expect(ctrl.deck.exhausted.size() == 1, "消耗卡进入消耗堆")
 	_expect(ctrl.deck.discard_pile.is_empty(), "消耗卡不进弃牌堆")
+
+func _test_enemy_intents() -> void:
+	print("-- 敌人意图序列（数据驱动 + 玩家预判）")
+	var enemy_data := EnemyLoader.load_from_file("res://data/enemies/void_cultist.json")
+	_expect(enemy_data != null and enemy_data.intents.size() == 4, "虚潮信徒配置 4 步意图序列")
+
+	var player := Combatant.new("调查官", 80)
+	var intents: Array[Dictionary] = [
+		{"type": "attack", "amount": 6, "label": "测试射击"},
+		{"type": "block", "amount": 8, "label": "测试祈祷"},
+		{"type": "attack_buff", "amount": 3, "label": "测试狂暴"},
+		{"type": "attack", "amount": 10, "label": "测试重击"},
+	]
+	var enemy := Combatant.new("测试敌人", 60, 0, intents)
+	var cards: Array[CardData] = [CardLoader.load_from_file("res://data/cards/tactical_dodge.json")]
+	var ctrl := BattleController.new(player, [enemy], cards, false)
+
+	# 玩家回合可见意图 = 预判
+	_expect(enemy.get_current_intent().get("label", "") == "测试射击", "第 1 回合预判为攻击")
+	ctrl.end_player_turn()
+	_expect(player.hp == 74, "回合 1：敌人攻击 6，玩家 80 → 74")
+	_expect(enemy.get_current_intent().get("label", "") == "测试祈祷", "第 2 回合预判为防御")
+
+	ctrl.end_player_turn()
+	_expect(enemy.block == 8, "回合 2：敌人获得 8 格挡")
+	_expect(player.hp == 74, "回合 2：玩家未受伤")
+	_expect(enemy.get_current_intent().get("label", "") == "测试狂暴", "第 3 回合预判为强化")
+
+	ctrl.end_player_turn()
+	_expect(enemy.attack_buff == 3, "回合 3：敌人攻击加成 +3")
+	_expect(enemy.get_current_intent().get("label", "") == "测试重击", "第 4 回合预判为重击")
+
+	ctrl.end_player_turn()
+	_expect(player.hp == 61, "回合 4：重击 10 + 加成 3 = 13，玩家 74 → 61")
+	_expect(enemy.get_current_intent().get("label", "") == "测试射击", "意图序列循环回起点")

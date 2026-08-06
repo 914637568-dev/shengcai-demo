@@ -107,14 +107,12 @@ func _start_player_turn() -> void:
 		turn_number, deck.hand.size(), energy
 	])
 
-## M2 敌人固定行动：每个存活敌人攻击一次；M3 换成意图驱动的行动序列
+## 敌人阶段：每个存活敌人按当前意图行动，然后推进意图序列
 func _enemy_phase() -> void:
 	for enemy in enemies:
 		if enemy.is_dead():
 			continue
-		if enemy.base_damage > 0:
-			var dealt := player.take_damage(enemy.base_damage)
-			log_message.emit("%s 攻击：对玩家造成 %d 点伤害" % [enemy.display_name, dealt])
+		_execute_enemy_intent(enemy)
 	player_changed.emit()
 
 	if player.is_dead():
@@ -124,6 +122,41 @@ func _enemy_phase() -> void:
 		battle_finished.emit(false)
 		return
 	_start_player_turn()
+
+func _execute_enemy_intent(enemy: Combatant) -> void:
+	var intent := enemy.get_current_intent()
+	if intent.is_empty():
+		# 兼容旧数据：未配置意图序列时按基础攻击行动
+		if enemy.base_damage > 0:
+			var dealt := player.take_damage(enemy.base_damage)
+			log_message.emit("%s 攻击：对玩家造成 %d 点伤害" % [enemy.display_name, dealt])
+		enemy.advance_intent()
+		return
+
+	var intent_type := str(intent.get("type", "attack"))
+	var amount := int(intent.get("amount", 0))
+	var intent_label := str(intent.get("label", intent_type))
+	match intent_type:
+		"attack":
+			var damage := amount + enemy.attack_buff
+			var dealt := player.take_damage(damage)
+			log_message.emit(
+				"%s 使用「%s」：对玩家造成 %d 点伤害" % [enemy.display_name, intent_label, dealt]
+			)
+		"block":
+			enemy.gain_block(amount)
+			log_message.emit(
+				"%s 使用「%s」：获得 %d 点格挡" % [enemy.display_name, intent_label, amount]
+			)
+		"attack_buff":
+			enemy.attack_buff += amount
+			log_message.emit(
+				"%s 使用「%s」：攻击加成 +%d" % [enemy.display_name, intent_label, amount]
+			)
+		_:
+			# 未知意图类型不崩局，留警告方便内容排查
+			push_warning("敌人意图未实现：%s -> %s" % [enemy.display_name, intent_type])
+	enemy.advance_intent()
 
 func _check_victory() -> void:
 	for enemy in enemies:

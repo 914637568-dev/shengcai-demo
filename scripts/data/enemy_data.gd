@@ -10,4 +10,10 @@ extends Resource
 @export var max_hp: int = 1
 ## 每回合行动的基础伤害（意图系统 M3 接管后转为意图数据）
 @export var base_damage: int = 0
+## M3：意图序列（循环播放），每个元素形如：
+##   { "type": "attack",      "amount": 8,  "label": "射击" }
+##   { "type": "block",       "amount": 10, "label": "祈祷" }
+##   { "type": "attack_buff", "amount": 3,  "label": "狂暴" }
+## attack 的 amount 是基础伤害，结算时加上已累计的 attack_buff
+@export var intents: Array[Dictionary] = []
 @export var description: String = ""
