@@ -137,3 +137,5 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 alignment = 1
+
+[connection signal="pressed" from="Margin/Root/TopBar/EndTurnButton" to="." method="_on_end_turn_pressed"]
