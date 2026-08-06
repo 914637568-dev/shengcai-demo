@@ -101,6 +101,8 @@ func _start_player_turn() -> void:
 	energy = max_energy
 	state = State.PLAYER_TURN
 	deck.draw(cards_per_turn)
+	# 新回合抽牌是手牌变化，必须通知 UI（否则第二回合起界面永远停在空手牌）
+	hand_changed.emit()
 	state_changed.emit(state)
 	player_changed.emit()
 	log_message.emit("第 %d 回合开始：手牌 %d 张，能量 %d 点" % [

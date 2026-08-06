@@ -68,6 +68,8 @@ func _forward_card_played(card: CardData) -> void:
 func _on_state_changed(state: int) -> void:
 	EventBus.battle_state_changed.emit(state)
 	_refresh_turn()
+	# 回合切换时手牌必然变化，双重保险刷新（防御未来逻辑漏发信号）
+	_refresh_hand()
 
 func _on_battle_finished(victory: bool) -> void:
 	_is_running = false
@@ -120,6 +122,8 @@ func _refresh_hand() -> void:
 	if _controller == null:
 		return
 	for child in hand_box.get_children():
+		# 先移出再释放，避免与新增按钮同帧重叠
+		hand_box.remove_child(child)
 		child.queue_free()
 	for i in _controller.deck.hand.size():
 		var card: CardData = _controller.deck.hand[i]
