@@ -31,6 +31,18 @@ addons/       插件
 2. 用 Godot 打开本目录的 `project.godot`；
 3. 按 F5 运行（当前为阶段 1 占位主菜单）。
 
+## 自动化测试
+
+headless 一键运行全部测试：`powershell -File tests/run_all_tests.ps1`
+
+| 测试脚本 | 覆盖内容 |
+|----------|----------|
+| `tests/test_card_loader.gd` | 卡牌 / 敌人 JSON 加载、字段校验、CardDB |
+| `tests/test_battle_loop.gd` | 战斗循环、卡牌效果（多段/抽牌/回血/自伤/消耗）、敌人意图序列 |
+| `tests/test_battle_scene.gd` | 战斗场景加载、UI 信号连接、结束回合后手牌刷新 |
+
+> 每次改代码或加内容后跑一遍，防止回归（见《游戏制作流程.md》10.3）。
+
 ## 当前进度
 
 - [x] 阶段 0：方向确认（审判之锤 → 原创化）
