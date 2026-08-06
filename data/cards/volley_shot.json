@@ -1,0 +1,11 @@
+{
+  "id": "volley_shot",
+  "display_name": "爆矢枪",
+  "cost": 1,
+  "rarity": "starter",
+  "type": "attack",
+  "damage": 8,
+  "block": 0,
+  "description": "造成 8 点伤害。",
+  "tags": ["远程", "爆矢"]
+}
