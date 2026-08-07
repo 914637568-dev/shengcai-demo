@@ -1,0 +1,12 @@
+{
+  "id": "void_whisper",
+  "display_name": "虚潮低语",
+  "cost": 0,
+  "rarity": "curse",
+  "type": "curse",
+  "damage": 0,
+  "hits": 1,
+  "block": 0,
+  "description": "诅咒卡：打出无效果，占用抽牌与手牌。",
+  "tags": ["诅咒"]
+}

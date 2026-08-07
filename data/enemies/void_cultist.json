@@ -7,7 +7,7 @@
   "intents": [
     { "type": "attack", "amount": 6, "label": "虚潮射击" },
     { "type": "block", "amount": 8, "label": "虚潮祈祷" },
-    { "type": "attack_buff", "amount": 3, "label": "虚潮狂暴" },
+    { "type": "strength", "amount": 3, "label": "虚潮狂暴" },
     { "type": "attack", "amount": 10, "label": "致命射击" }
   ]
 }

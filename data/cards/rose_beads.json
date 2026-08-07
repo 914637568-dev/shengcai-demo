@@ -1,0 +1,13 @@
+{
+  "id": "rose_beads",
+  "display_name": "玫瑰念珠",
+  "cost": 1,
+  "rarity": "common",
+  "type": "defense",
+  "damage": 0,
+  "hits": 1,
+  "block": 5,
+  "block_per_faith": 2,
+  "description": "获得 5 + 2×信仰 点格挡。",
+  "tags": ["圣歌", "防御"]
+}

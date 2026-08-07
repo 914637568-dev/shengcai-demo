@@ -22,6 +22,12 @@ func _initialize() -> void:
 	_test_heal_and_self_damage()
 	_test_exhaust()
 	_test_enemy_intents()
+	_test_strength_and_faith()
+	_test_faith_bulwark()
+	_test_poison_and_burn()
+	_test_poison_ignores_block()
+	_test_player_poison_from_enemy()
+	_test_curse_card()
 	if _failures == 0:
 		print("== 全部测试通过 ==")
 		quit(0)
@@ -60,6 +66,18 @@ func _find_card_index(ctrl: BattleController, damage: int, block: int) -> int:
 	for i in ctrl.deck.hand.size():
 		var card: CardData = ctrl.deck.hand[i]
 		if card.damage == damage and card.block == block:
+			return i
+	return -1
+
+func _find_card_by_type(ctrl: BattleController, card_type: String) -> int:
+	for i in ctrl.deck.hand.size():
+		if ctrl.deck.hand[i].type == card_type:
+			return i
+	return -1
+
+func _find_card_by_id(ctrl: BattleController, card_id: String) -> int:
+	for i in ctrl.deck.hand.size():
+		if ctrl.deck.hand[i].id == card_id:
 			return i
 	return -1
 
@@ -207,7 +225,7 @@ func _test_enemy_intents() -> void:
 	var intents: Array[Dictionary] = [
 		{"type": "attack", "amount": 6, "label": "测试射击"},
 		{"type": "block", "amount": 8, "label": "测试祈祷"},
-		{"type": "attack_buff", "amount": 3, "label": "测试狂暴"},
+		{"type": "strength", "amount": 3, "label": "测试狂暴"},
 		{"type": "attack", "amount": 10, "label": "测试重击"},
 	]
 	var enemy := Combatant.new("测试敌人", 60, 0, intents)
@@ -226,9 +244,168 @@ func _test_enemy_intents() -> void:
 	_expect(enemy.get_current_intent().get("label", "") == "测试狂暴", "第 3 回合预判为强化")
 
 	ctrl.end_player_turn()
-	_expect(enemy.attack_buff == 3, "回合 3：敌人攻击加成 +3")
+	_expect(enemy.strength == 3, "回合 3：敌人力量 +3")
 	_expect(enemy.get_current_intent().get("label", "") == "测试重击", "第 4 回合预判为重击")
 
 	ctrl.end_player_turn()
 	_expect(player.hp == 61, "回合 4：重击 10 + 加成 3 = 13，玩家 74 → 61")
 	_expect(enemy.get_current_intent().get("label", "") == "测试射击", "意图序列循环回起点")
+
+func _test_strength_and_faith() -> void:
+	print("-- 玩家力量与信仰（战斗怒吼 / 信仰之盾 / 信仰之刃 / 玫瑰念珠）")
+	var player := Combatant.new("调查官", 80)
+	var enemy := Combatant.new("虚潮信徒", 20, 6)
+	var cards: Array[CardData] = []
+	# 恰好 5 张：第一轮全部上手，打完弃光后第二轮整副洗回，断言不依赖抽牌顺序
+	for card_id in ["volley_shot", "battle_roar", "faith_blade", "faith_shield", "rose_beads"]:
+		cards.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
+	var ctrl := BattleController.new(player, [enemy], cards, false)
+
+	var roar_idx := _find_card_by_type(ctrl, "skill")
+	_expect(roar_idx >= 0, "战斗怒吼上手")
+	_expect(ctrl.play_card(roar_idx), "打出战斗怒吼（1 费）")
+	_expect(player.strength == 2, "力量 +2")
+
+	var blade_idx := _find_card_index(ctrl, 8, 0)
+	_expect(blade_idx >= 0, "信仰之刃上手")
+	_expect(ctrl.play_card(blade_idx), "打出信仰之刃（2 费，无信仰时 8 伤）")
+	_expect(enemy.hp == 10, "敌人 20 → 10（8 伤 + 2 力量）")
+
+	ctrl.end_player_turn()
+	_expect(player.hp == 74, "回合 1 敌人攻击 6，玩家无格挡，80 → 74")
+
+	var shield_idx := _find_card_index(ctrl, 0, 10)
+	_expect(shield_idx >= 0, "第 2 回合信仰之盾上手")
+	_expect(ctrl.play_card(shield_idx), "打出信仰之盾（2 费）")
+	_expect(player.faith == 1, "信仰 +1")
+	_expect(player.block == 10, "获得 10 格挡")
+
+	var beads_idx := _find_card_index(ctrl, 0, 5)
+	_expect(beads_idx >= 0, "玫瑰念珠上手")
+	_expect(ctrl.play_card(beads_idx), "打出玫瑰念珠（1 费，信仰 1）")
+	_expect(player.block == 17, "格挡 10 + (5 + 2×1) = 17")
+
+	ctrl.end_player_turn()
+	_expect(player.hp == 74, "回合 2 敌人攻击 6 被 17 格挡完全吸收")
+
+	var blade2_idx := _find_card_index(ctrl, 8, 0)
+	_expect(blade2_idx >= 0, "第 3 回合信仰之刃上手")
+	_expect(ctrl.play_card(blade2_idx), "打出信仰之刃（信仰 1 时 8 + 3 + 2 力量 = 13 伤）")
+	_expect(enemy.is_dead(), "敌人 HP 归零")
+	_expect(ctrl.state == ctrl.State.VICTORY, "战斗胜利")
+	_expect(player.faith == 1, "信仰是持续资源，出牌后不消失")
+
+func _test_faith_bulwark() -> void:
+	print("-- 信仰壁垒：消耗全部信仰转化格挡")
+	var player := Combatant.new("调查官", 80)
+	var enemy := Combatant.new("虚潮信徒", 20, 6)
+	var cards: Array[CardData] = []
+	# 恰好 5 张：第二轮洗回后信仰壁垒必然上手
+	for card_id in ["volley_shot", "volley_shot", "volley_shot", "faith_bulwark", "faith_shield"]:
+		cards.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
+	var ctrl := BattleController.new(player, [enemy], cards, false)
+
+	var shield_idx := _find_card_index(ctrl, 0, 10)
+	_expect(shield_idx >= 0, "信仰之盾上手")
+	_expect(ctrl.play_card(shield_idx), "打出信仰之盾（2 费）")
+	_expect(player.faith == 1 and player.block == 10, "信仰 1，格挡 10")
+
+	ctrl.end_player_turn()
+	_expect(player.hp == 80, "10 格挡挡下敌人 6 点攻击")
+
+	var bulwark_idx := _find_card_by_id(ctrl, "faith_bulwark")
+	_expect(bulwark_idx >= 0, "第 2 回合信仰壁垒上手")
+	_expect(ctrl.play_card(bulwark_idx), "打出信仰壁垒（3 费，1 信仰 × 3 = 3 格挡）")
+	_expect(player.block == 3, "新回合格挡清零，壁垒转化 3 点")
+	_expect(player.faith == 0, "信仰被全部消耗")
+
+func _test_poison_and_burn() -> void:
+	print("-- 中毒/燃烧：回合开始结算、持续递减、状态伤害致死")
+	var player := Combatant.new("调查官", 80)
+	var enemy := Combatant.new("虚潮信徒", 20, 6)
+	var cards: Array[CardData] = []
+	# 恰好 5 张：第二轮洗回后毒气弹必然上手
+	for card_id in ["gas_grenade", "dragon_breath", "volley_shot", "volley_shot", "volley_shot"]:
+		cards.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
+	var ctrl := BattleController.new(player, [enemy], cards, false)
+
+	var breath_idx := _find_card_index(ctrl, 5, 0)
+	_expect(breath_idx >= 0, "龙息火焰上手")
+	_expect(ctrl.play_card(breath_idx), "打出龙息火焰（2 费）")
+	_expect(enemy.hp == 15, "敌人 20 → 15")
+	_expect(enemy.burn == 3, "燃烧 3 回合")
+
+	ctrl.end_player_turn()
+	_expect(enemy.hp == 11, "敌人回合开始燃烧结算：15 → 11")
+	_expect(enemy.burn == 2, "燃烧剩余 2 回合")
+	_expect(player.hp == 74, "敌人随后攻击 6，玩家 80 → 74")
+
+	var grenade_idx := _find_card_index(ctrl, 4, 0)
+	_expect(grenade_idx >= 0, "第 2 回合毒气弹上手")
+	_expect(ctrl.play_card(grenade_idx), "打出毒气弹（2 费）")
+	_expect(enemy.hp == 7 and enemy.poison == 3, "敌人 11 → 7，中毒 3 回合")
+
+	ctrl.end_player_turn()
+	_expect(enemy.is_dead(), "中毒 3 + 燃烧 4 = 7 伤害击杀敌人")
+	_expect(ctrl.state == ctrl.State.VICTORY, "状态伤害击杀触发胜利")
+
+func _test_poison_ignores_block() -> void:
+	print("-- 中毒伤害无视格挡")
+	var player := Combatant.new("调查官", 80)
+	var intents: Array[Dictionary] = [
+		{"type": "block", "amount": 8, "label": "测试防御"},
+		{"type": "attack", "amount": 4, "label": "测试攻击"},
+	]
+	var enemy := Combatant.new("测试敌人", 20, 0, intents)
+	var cards: Array[CardData] = [CardLoader.load_from_file("res://data/cards/gas_grenade.json")]
+	var ctrl := BattleController.new(player, [enemy], cards, false)
+
+	ctrl.end_player_turn()
+	_expect(enemy.block == 8, "第 1 回合敌人获得 8 格挡")
+
+	ctrl.play_card(0)
+	_expect(enemy.hp == 20, "毒气弹 4 点伤害被 8 格挡完全吸收")
+	_expect(enemy.block == 4, "格挡 8 → 4")
+
+	ctrl.end_player_turn()
+	_expect(enemy.hp == 17, "中毒 3 点无视 4 格挡直接扣血，20 → 17")
+	_expect(enemy.block == 4, "格挡未被状态伤害消耗")
+
+func _test_player_poison_from_enemy() -> void:
+	print("-- 敌人毒刃意图：攻击附加中毒，玩家回合开始结算")
+	var enemy_data := EnemyLoader.load_from_file("res://data/enemies/poison_blade_hunter.json")
+	_expect(enemy_data != null and enemy_data.intents.size() == 5, "暗渊猎手配置 5 步意图序列")
+	if enemy_data == null:
+		return
+
+	var player := Combatant.new("调查官", 80)
+	var enemy := Combatant.new(
+		enemy_data.display_name, enemy_data.max_hp, enemy_data.base_damage, enemy_data.intents
+	)
+	var cards: Array[CardData] = [CardLoader.load_from_file("res://data/cards/tactical_dodge.json")]
+	var ctrl := BattleController.new(player, [enemy], cards, false)
+
+	ctrl.end_player_turn()
+	_expect(player.hp == 75, "回合 1：毒刃突刺 5 伤，80 → 75")
+	_expect(enemy.get_current_intent().get("label", "") == "淬毒刀刃", "第 2 回合预判为淬毒刀刃")
+
+	# end_player_turn 同步结算：敌人行动 + 玩家新回合开始（中毒先结算）一次跑完
+	ctrl.end_player_turn()
+	_expect(player.hp == 68, "回合 3 开始：中毒 3 伤，71 → 68")
+	_expect(player.poison == 2, "中毒剩余 2 回合")
+
+func _test_curse_card() -> void:
+	print("-- 诅咒卡：可打出但无任何效果，占用抽牌与手牌")
+	var player := Combatant.new("调查官", 80)
+	var enemy := Combatant.new("虚潮信徒", 20, 6)
+	var cards: Array[CardData] = []
+	for card_id in ["void_whisper", "volley_shot"]:
+		cards.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
+	var ctrl := BattleController.new(player, [enemy], cards, false)
+
+	var curse_idx := _find_card_by_type(ctrl, "curse")
+	_expect(curse_idx >= 0, "虚潮低语上手")
+	_expect(ctrl.play_card(curse_idx), "诅咒卡可打出（0 费）")
+	_expect(enemy.hp == 20, "诅咒卡不造成伤害")
+	_expect(player.block == 0 and player.strength == 0 and player.faith == 0, "诅咒卡不产生任何状态")
+	_expect(ctrl.deck.discard_pile.size() == 1, "诅咒卡进入弃牌堆")

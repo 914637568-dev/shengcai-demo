@@ -5,22 +5,26 @@ extends Control
 
 const EnemyLoader := preload("res://scripts/data/enemy_loader.gd")
 
-## 占位初始卡组（10 张）：4 攻击 + 3 防御 + 2 念力 + 1 机动
+## 占位初始卡组（10 张）：覆盖 M2 基础循环（攻击/防御/抽牌）与 M4 全部状态机制。
+## 战斗只从初始卡组抽牌（当前没有卡牌奖励系统），新卡必须加进来才能被抽到。
+## 诅咒卡暂不入组：负面卡应等阶段 3 事件/奖励系统引入，避免直接塞进初始体验。
 ## 阶段 3 接入 RunState 后由玩家自选调查官决定初始卡组
 const STARTING_DECK_IDS: Array[String] = [
 	"volley_shot", "volley_shot",
-	"defensive_shot", "defensive_shot",
-	"tactical_dodge", "tactical_dodge",
-	"laser_pistol", "laser_pistol",
-	"mind_bolt", "mind_scan",
+	"faith_blade", "dragon_breath",
+	"gas_grenade", "battle_roar",
+	"defensive_shot", "faith_shield",
+	"rose_beads", "mind_scan",
 ]
 
 @onready var player_hp_label: Label = %PlayerHpLabel
 @onready var player_block_label: Label = %PlayerBlockLabel
+@onready var player_status_label: Label = %PlayerStatusLabel
 @onready var energy_label: Label = %EnergyLabel
 @onready var enemy_name_label: Label = %EnemyNameLabel
 @onready var enemy_hp_label: Label = %EnemyHpLabel
 @onready var enemy_block_label: Label = %EnemyBlockLabel
+@onready var enemy_status_label: Label = %EnemyStatusLabel
 @onready var enemy_intent_label: Label = %EnemyIntentLabel
 @onready var turn_label: Label = %TurnLabel
 @onready var log_label: Label = %LogLabel
@@ -60,6 +64,10 @@ func _connect_signals() -> void:
 	_controller.enemy_changed.connect(func(_index: int) -> void: _refresh_enemy())
 	_controller.card_played.connect(_forward_card_played)
 	_controller.battle_finished.connect(_on_battle_finished)
+	# M4：状态变化也要驱动 UI 刷新（Bug 台账：信号链路断裂是共性根因）
+	_controller.player.status_changed.connect(func(_c) -> void: _refresh_player())
+	for enemy in _controller.enemies:
+		enemy.status_changed.connect(func(_c) -> void: _refresh_enemy())
 
 func _forward_card_played(card: CardData) -> void:
 	# 桥接到全局总线，供后续模块（奖励、叙事）订阅
@@ -104,6 +112,7 @@ func _refresh_player() -> void:
 	player_hp_label.text = "生命：%d / %d" % [_controller.player.hp, _controller.player.max_hp]
 	player_block_label.text = "格挡：%d" % _controller.player.block
 	energy_label.text = "能量：%d / %d" % [_controller.energy, _controller.max_energy]
+	player_status_label.text = _status_text(_controller.player, true)
 
 func _refresh_enemy() -> void:
 	if _controller == null or _controller.enemies.is_empty():
@@ -112,6 +121,7 @@ func _refresh_enemy() -> void:
 	enemy_name_label.text = enemy.display_name + ("（已倒下）" if enemy.is_dead() else "")
 	enemy_hp_label.text = "生命：%d / %d" % [enemy.hp, enemy.max_hp]
 	enemy_block_label.text = "格挡：%d" % enemy.block
+	enemy_status_label.text = _status_text(enemy, false)
 	var intent := enemy.get_current_intent()
 	if intent.is_empty():
 		enemy_intent_label.text = "意图：—"
@@ -131,11 +141,11 @@ func _refresh_hand() -> void:
 		lines.append(card.display_name)
 		lines.append("%d 费" % card.cost)
 		if card.damage > 0 and card.block > 0:
-			lines.append(_damage_text(card.damage, card.hits) + " · %d 挡" % card.block)
+			lines.append(_damage_line(card) + " · " + _block_line(card))
 		elif card.damage > 0:
-			lines.append(_damage_text(card.damage, card.hits))
+			lines.append(_damage_line(card))
 		elif card.block > 0:
-			lines.append("%d 格挡" % card.block)
+			lines.append(_block_line(card))
 		for effect in card.effects:
 			var effect_text := _effect_text(str(effect.get("type", "")), int(effect.get("amount", 0)))
 			if not effect_text.is_empty():
@@ -150,6 +160,32 @@ func _refresh_hand() -> void:
 func _damage_text(damage: int, hits: int) -> String:
 	return "%d×%d 伤害" % [damage, hits] if hits > 1 else "%d 伤害" % damage
 
+## M4：信仰缩放伤害的卡面文本（如「信仰之刃」8 + 3×信仰）
+func _damage_line(card: CardData) -> String:
+	var base := _damage_text(card.damage, card.hits)
+	if card.damage_per_faith > 0:
+		base += " + %d×信仰" % card.damage_per_faith
+	return base
+
+func _block_line(card: CardData) -> String:
+	if card.block_per_faith > 0:
+		return "%d + %d×信仰 格挡" % [card.block, card.block_per_faith]
+	return "%d 格挡" % card.block
+
+## M4：把状态数值拼成 UI 一行；玩家额外显示信仰
+func _status_text(combatant: Combatant, is_player: bool) -> String:
+	var parts: Array[String] = []
+	if is_player:
+		if combatant.faith > 0:
+			parts.append("信仰 %d" % combatant.faith)
+	if combatant.strength > 0:
+		parts.append("力量 %d" % combatant.strength)
+	if combatant.poison > 0:
+		parts.append("中毒 %d" % combatant.poison)
+	if combatant.burn > 0:
+		parts.append("燃烧 %d" % combatant.burn)
+	return "状态：" + " · ".join(parts) if not parts.is_empty() else "状态：—"
+
 func _effect_text(effect_type: String, amount: int) -> String:
 	match effect_type:
 		"draw":
@@ -158,6 +194,16 @@ func _effect_text(effect_type: String, amount: int) -> String:
 			return "自伤 %d" % amount
 		"heal":
 			return "回血 %d" % amount
+		"gain_strength":
+			return "力量 +%d" % amount
+		"gain_faith":
+			return "信仰 +%d" % amount
+		"apply_poison":
+			return "中毒 %d 回合" % amount
+		"apply_burn":
+			return "燃烧 %d 回合" % amount
+		"faith_to_block":
+			return "信仰→格挡 1:%d" % amount
 	return ""
 
 func _refresh_turn() -> void:

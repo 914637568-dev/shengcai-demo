@@ -5,6 +5,7 @@ extends RefCounted
 
 signal hp_changed(combatant: Combatant)
 signal block_changed(combatant: Combatant)
+signal status_changed(combatant: Combatant)
 
 var display_name: String
 var max_hp: int
@@ -14,8 +15,13 @@ var base_damage: int = 0
 ## M3：数据驱动意图序列（循环播放）；空数组时回退 base_damage 攻击
 var intents: Array[Dictionary] = []
 var intent_index: int = 0
-## 攻击加成（由 attack_buff 意图叠加，attack 结算时计入）
-var attack_buff: int = 0
+## M4：力量。整场战斗叠加不清零，攻击结算时计入（玩家加在攻击卡上，敌人加在意图攻击上）
+var strength: int = 0
+## M4：信仰。玩家特殊资源（敌人不使用），用于奇迹机制与信仰系卡牌加成
+var faith: int = 0
+## M4：中毒 / 燃烧。回合开始结算伤害后递减；层数叠加不清零
+var poison: int = 0
+var burn: int = 0
 
 func _init(
 	p_display_name: String,
@@ -63,3 +69,31 @@ func clear_block() -> void:
 
 func is_dead() -> bool:
 	return hp <= 0
+
+## 叠加力量；状态变化必须发信号，否则 UI 不刷新（见 Bug 台账共性根因）
+func gain_strength(amount: int) -> void:
+	strength += amount
+	status_changed.emit(self)
+
+func gain_faith(amount: int) -> void:
+	faith += amount
+	status_changed.emit(self)
+
+## 消耗信仰（如信仰壁垒转化），返回实际消耗量
+func consume_faith(amount: int) -> int:
+	var spent := mini(faith, amount)
+	faith -= spent
+	status_changed.emit(self)
+	return spent
+
+## 叠加持续状态（poison/burn 共用）；duration 是"再触发几个回合"
+func add_status(status_name: String, duration: int) -> void:
+	match status_name:
+		"poison":
+			poison += duration
+		"burn":
+			burn += duration
+		_:
+			push_warning("未知状态：%s" % status_name)
+			return
+	status_changed.emit(self)

@@ -1,0 +1,15 @@
+{
+  "id": "faith_shield",
+  "display_name": "信仰之盾",
+  "cost": 2,
+  "rarity": "starter",
+  "type": "defense",
+  "damage": 0,
+  "hits": 1,
+  "block": 10,
+  "description": "获得 10 点格挡，额外获得 1 信仰。",
+  "tags": ["圣歌", "防御"],
+  "effects": [
+    { "type": "gain_faith", "amount": 1 }
+  ]
+}

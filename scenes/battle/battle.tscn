@@ -58,6 +58,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "格挡：0"
 
+[node name="PlayerStatusLabel" type="Label" parent="Margin/Root/TopBar/PlayerPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.72, 0.9, 1)
+theme_override_font_sizes/font_size = 16
+text = "状态：—"
+
 [node name="EnergyLabel" type="Label" parent="Margin/Root/TopBar/PlayerPanel"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -103,6 +110,14 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "格挡：0"
+horizontal_alignment = 2
+
+[node name="EnemyStatusLabel" type="Label" parent="Margin/Root/TopBar/EnemyPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.6, 0.55, 1)
+theme_override_font_sizes/font_size = 16
+text = "状态：—"
 horizontal_alignment = 2
 
 [node name="EnemyIntentLabel" type="Label" parent="Margin/Root/TopBar/EnemyPanel"]
