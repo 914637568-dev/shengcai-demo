@@ -1,7 +1,7 @@
 {
   "id": "void_cultist",
   "display_name": "虚潮信徒",
-  "max_hp": 20,
+  "max_hp": 35,
   "base_damage": 6,
   "description": "被虚界低语侵蚀的狂热者，挥动着未经许可的武器。",
   "intents": [

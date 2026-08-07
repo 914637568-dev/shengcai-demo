@@ -1,7 +1,7 @@
 {
   "id": "poison_blade_hunter",
   "display_name": "暗渊猎手",
-  "max_hp": 26,
+  "max_hp": 45,
   "base_damage": 5,
   "description": "来自暗渊的掠食者，刀刃淬着致命毒液。",
   "intents": [

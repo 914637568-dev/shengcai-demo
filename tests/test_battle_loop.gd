@@ -46,8 +46,9 @@ func _expect(condition: bool, message: String) -> void:
 ## 起手 5 张 = 爆矢枪、防御性射击、战术规避、爆矢枪、防御性射击
 func _build_battle() -> BattleController:
 	var player := Combatant.new("调查官", 80)
-	var enemy_data := EnemyLoader.load_from_file("res://data/enemies/void_cultist.json")
-	var enemy := Combatant.new(enemy_data.display_name, enemy_data.max_hp, enemy_data.base_damage)
+	# 测试专用敌人固定 20 HP：机制测试与内容数据解耦。
+	# 真实敌人血量在 data/enemies/*.json 里调，不影响规则测试。
+	var enemy := Combatant.new("虚潮信徒", 20, 6)
 	var deck_cards: Array[CardData] = []
 	for card_id in [
 		"volley_shot", "defensive_shot", "tactical_dodge",
