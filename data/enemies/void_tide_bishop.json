@@ -1,0 +1,19 @@
+{
+  "id": "void_tide_bishop",
+  "display_name": "虚潮主教",
+  "max_hp": 105,
+  "base_damage": 10,
+  "description": "虚潮教团的主祭，借深渊低语强化自身，是玩家的第一个硬骨头。",
+  "intents": [
+    { "type": "attack", "amount": 10, "label": "亵渎之雷" },
+    { "type": "charge", "amount": 20, "label": "深渊蓄力" },
+    { "type": "attack", "amount": 20, "label": "深渊重击" },
+    { "type": "block", "amount": 16, "label": "虚潮壁障" },
+    { "type": "vulnerable_attack", "amount": 8, "vulnerable": 2, "label": "侵蚀之触" },
+    { "type": "strength", "amount": 5, "label": "虚潮灌注" },
+    { "type": "attack", "amount": 12, "label": "渎神之鞭" },
+    { "type": "weak_attack", "amount": 8, "weak": 2, "label": "精神压制" },
+    { "type": "attack", "amount": 14, "label": "终末裁决" },
+    { "type": "attack", "amount": 10, "label": "亵渎之雷" }
+  ]
+}

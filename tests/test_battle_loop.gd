@@ -28,6 +28,12 @@ func _initialize() -> void:
 	_test_poison_ignores_block()
 	_test_player_poison_from_enemy()
 	_test_curse_card()
+	_test_weak_reduces_enemy_attack()
+	_test_vulnerable_increases_player_damage()
+	_test_charge_intent_no_attack()
+	_test_annihilate_double_damage()
+	_test_weak_attack_weakens_player()
+	_test_boss_enemy_data()
 	if _failures == 0:
 		print("== 全部测试通过 ==")
 		quit(0)
@@ -220,7 +226,7 @@ func _test_exhaust() -> void:
 func _test_enemy_intents() -> void:
 	print("-- 敌人意图序列（数据驱动 + 玩家预判）")
 	var enemy_data := EnemyLoader.load_from_file("res://data/enemies/void_cultist.json")
-	_expect(enemy_data != null and enemy_data.intents.size() == 4, "虚潮信徒配置 4 步意图序列")
+	_expect(enemy_data != null and enemy_data.intents.size() == 5, "虚潮信徒配置 5 步意图序列（含蓄力重击）")
 
 	var player := Combatant.new("调查官", 80)
 	var intents: Array[Dictionary] = [
@@ -375,7 +381,7 @@ func _test_poison_ignores_block() -> void:
 func _test_player_poison_from_enemy() -> void:
 	print("-- 敌人毒刃意图：攻击附加中毒，玩家回合开始结算")
 	var enemy_data := EnemyLoader.load_from_file("res://data/enemies/poison_blade_hunter.json")
-	_expect(enemy_data != null and enemy_data.intents.size() == 5, "暗渊猎手配置 5 步意图序列")
+	_expect(enemy_data != null and enemy_data.intents.size() == 6, "暗渊猎手配置 6 步意图序列（含易伤攻击）")
 	if enemy_data == null:
 		return
 
@@ -410,3 +416,103 @@ func _test_curse_card() -> void:
 	_expect(enemy.hp == 20, "诅咒卡不造成伤害")
 	_expect(player.block == 0 and player.strength == 0 and player.faith == 0, "诅咒卡不产生任何状态")
 	_expect(ctrl.deck.discard_pile.size() == 1, "诅咒卡进入弃牌堆")
+
+func _test_weak_reduces_enemy_attack() -> void:
+	print("-- 虚弱：敌人攻击减半（意图决策：看到重击先上威吓）")
+	var player := Combatant.new("调查官", 80)
+	var intents: Array[Dictionary] = [{"type": "attack", "amount": 6, "label": "测试攻击"}]
+	var enemy := Combatant.new("测试敌人", 60, 0, intents)
+	var cards: Array[CardData] = [CardLoader.load_from_file("res://data/cards/intimidating_shot.json")]
+	var ctrl := BattleController.new(player, [enemy], cards, false)
+
+	_expect(ctrl.play_card(0), "打出威吓射击（1 费）")
+	_expect(enemy.hp == 57, "威吓射击造成 3 点伤害，60 → 57")
+	_expect(enemy.weak == 2, "虚弱 2 次")
+
+	ctrl.end_player_turn()
+	_expect(player.hp == 77, "敌人攻击 6 被虚弱减半为 3，80 → 77")
+	_expect(enemy.weak == 1, "虚弱消耗 1 次，还剩 1 次")
+
+func _test_vulnerable_increases_player_damage() -> void:
+	print("-- 易伤：玩家攻击 +50%（意图决策：易伤留给输出回合）")
+	var player := Combatant.new("调查官", 80)
+	var enemy := Combatant.new("虚潮信徒", 60, 0)
+	var cards: Array[CardData] = []
+	for card_id in ["volley_shot", "armor_piercing_sting"]:
+		cards.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
+	var ctrl := BattleController.new(player, [enemy], cards, false)
+
+	var sting_idx := _find_card_index(ctrl, 4, 0)
+	_expect(sting_idx >= 0, "破甲钉刺上手")
+	_expect(ctrl.play_card(sting_idx), "打出破甲钉刺（1 费）")
+	_expect(enemy.hp == 56 and enemy.vulnerable == 2, "敌人 60 → 56，易伤 2 次")
+
+	var shot_idx := _find_card_index(ctrl, 8, 0)
+	_expect(shot_idx >= 0, "爆矢枪上手")
+	_expect(ctrl.play_card(shot_idx), "打出爆矢枪（易伤目标）")
+	_expect(enemy.hp == 44, "爆矢枪 8 → 12（+50%），敌人 56 → 44")
+	_expect(enemy.vulnerable == 1, "易伤消耗 1 次，还剩 1 次")
+
+func _test_charge_intent_no_attack() -> void:
+	print("-- 蓄力意图：本回合不攻击，下回合重击（玩家获得一回合输出窗口）")
+	var player := Combatant.new("调查官", 80)
+	var intents: Array[Dictionary] = [{"type": "charge", "amount": 12, "label": "测试蓄力"}]
+	var enemy := Combatant.new("测试敌人", 60, 0, intents)
+	var cards: Array[CardData] = [CardLoader.load_from_file("res://data/cards/tactical_dodge.json")]
+	var ctrl := BattleController.new(player, [enemy], cards, false)
+
+	_expect(enemy.get_current_intent().get("type", "") == "charge", "第 1 回合意图为蓄力")
+	ctrl.end_player_turn()
+	_expect(player.hp == 80, "蓄力回合敌人不攻击")
+	_expect(enemy.get_current_intent().get("type", "") == "charge", "意图循环回蓄力")
+
+func _test_annihilate_double_damage() -> void:
+	print("-- 歼灭射击：易伤目标伤害翻倍，且不消耗易伤次数")
+	var player := Combatant.new("调查官", 80)
+	var enemy := Combatant.new("虚潮信徒", 60, 0)
+	var cards: Array[CardData] = []
+	for card_id in ["armor_piercing_sting", "annihilate_shot"]:
+		cards.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
+	var ctrl := BattleController.new(player, [enemy], cards, false)
+
+	var sting_idx := _find_card_index(ctrl, 4, 0)
+	_expect(sting_idx >= 0, "破甲钉刺上手")
+	_expect(ctrl.play_card(sting_idx), "打出破甲钉刺")
+	_expect(enemy.hp == 56 and enemy.vulnerable == 2, "敌人 56，易伤 2 次")
+
+	var ann_idx := _find_card_index(ctrl, 10, 0)
+	_expect(ann_idx >= 0, "歼灭射击上手")
+	_expect(ctrl.play_card(ann_idx), "打出歼灭射击（易伤目标）")
+	_expect(enemy.hp == 36, "歼灭射击 10 → 20，敌人 56 → 36")
+	_expect(enemy.vulnerable == 2, "歼灭射击不消耗易伤次数")
+
+func _test_weak_attack_weakens_player() -> void:
+	print("-- 虚弱攻击：敌人攻击并压制玩家输出")
+	var player := Combatant.new("调查官", 80)
+	var intents: Array[Dictionary] = [
+		{"type": "weak_attack", "amount": 4, "weak": 2, "label": "测试压制"}
+	]
+	var enemy := Combatant.new("测试敌人", 60, 0, intents)
+	var cards: Array[CardData] = [CardLoader.load_from_file("res://data/cards/volley_shot.json")]
+	var ctrl := BattleController.new(player, [enemy], cards, false)
+
+	ctrl.end_player_turn()
+	_expect(player.hp == 76, "虚弱攻击 4 伤，80 → 76")
+	_expect(player.weak == 2, "玩家被施加 2 次虚弱")
+
+	var shot_idx := _find_card_index(ctrl, 8, 0)
+	_expect(shot_idx >= 0, "第 2 回合爆矢枪上手")
+	_expect(ctrl.play_card(shot_idx), "打出爆矢枪（被虚弱）")
+	_expect(enemy.hp == 56, "虚弱减半：爆矢枪 8 伤 → 4，敌人 60 → 56")
+	_expect(player.weak == 1, "虚弱消耗 1 次，还剩 1 次")
+
+func _test_boss_enemy_data() -> void:
+	print("-- 小 Boss 虚潮主教数据")
+	var boss := EnemyLoader.load_from_file("res://data/enemies/void_tide_bishop.json")
+	_expect(boss != null and boss.max_hp == 105, "虚潮主教 105 血")
+	_expect(boss != null and boss.intents.size() == 10, "虚潮主教 10 步意图循环")
+	if boss == null:
+		return
+	_expect(str(boss.intents[1].get("type", "")) == "charge", "第 2 步为蓄力")
+	_expect(str(boss.intents[4].get("type", "")) == "vulnerable_attack", "第 5 步为易伤攻击")
+	_expect(str(boss.intents[7].get("type", "")) == "weak_attack", "第 8 步为虚弱攻击")

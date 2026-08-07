@@ -1,0 +1,13 @@
+{
+  "id": "annihilate_shot",
+  "display_name": "歼灭射击",
+  "cost": 2,
+  "rarity": "common",
+  "type": "attack",
+  "damage": 10,
+  "hits": 1,
+  "block": 0,
+  "double_damage_vs_vulnerable": true,
+  "description": "造成 10 点伤害；若目标有易伤，伤害翻倍。",
+  "tags": ["远程", "重击"]
+}

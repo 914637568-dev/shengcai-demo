@@ -43,6 +43,7 @@ static func load_from_file(path: String) -> CardData:
 	card.hits = int(data.get("hits", 1))
 	card.damage_per_faith = int(data.get("damage_per_faith", 0))
 	card.block_per_faith = int(data.get("block_per_faith", 0))
+	card.double_damage_vs_vulnerable = bool(data.get("double_damage_vs_vulnerable", false))
 	card.exhaust = bool(data.get("exhaust", false))
 	card.description = str(data.get("description", "")).strip_edges()
 

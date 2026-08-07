@@ -63,9 +63,17 @@ func play_card(hand_index: int) -> bool:
 		if target != null:
 			# M4：每段伤害 = 基础 + 力量 + 信仰加成（设计文档：力量=攻击卡伤害加成）
 			var per_hit := card.damage + player.strength + card.damage_per_faith * player.faith
+			# 歼灭射击：目标有易伤时伤害翻倍（不消耗易伤次数，卡牌自身效果）
+			var doubled := false
+			if card.double_damage_vs_vulnerable and target.vulnerable > 0:
+				per_hit *= 2
+				doubled = true
 			# 多段攻击逐段结算，每段独立吃格挡
 			for i in card.hits:
-				total_damage += target.take_damage(per_hit)
+				var hit_damage := _apply_weak(per_hit, player)
+				if not doubled:
+					hit_damage = _apply_vulnerable(hit_damage, target)
+				total_damage += target.take_damage(hit_damage)
 			log_message.emit(
 				"打出「%s」：对%s造成 %d 点伤害" % [card.display_name, target.display_name, total_damage]
 			)
@@ -163,14 +171,16 @@ func _execute_enemy_intent(enemy: Combatant) -> void:
 	var intent_label := str(intent.get("label", intent_type))
 	match intent_type:
 		"attack":
-			var damage := amount + enemy.strength
+			var damage := _apply_weak(amount + enemy.strength, enemy)
+			damage = _apply_vulnerable(damage, player)
 			var dealt := player.take_damage(damage)
 			log_message.emit(
 				"%s 使用「%s」：对玩家造成 %d 点伤害" % [enemy.display_name, intent_label, dealt]
 			)
 		"poison_attack":
 			# M4：攻击并附加中毒；伤害同样吃力量加成
-			var damage := amount + enemy.strength
+			var damage := _apply_weak(amount + enemy.strength, enemy)
+			damage = _apply_vulnerable(damage, player)
 			var dealt := player.take_damage(damage)
 			var poison_amount := int(intent.get("poison", 0))
 			player.add_status("poison", poison_amount)
@@ -179,10 +189,41 @@ func _execute_enemy_intent(enemy: Combatant) -> void:
 					enemy.display_name, intent_label, dealt, poison_amount
 				]
 			)
+		"vulnerable_attack":
+			# M4 扩展：攻击并附加易伤——玩家下回合被攻击时受伤 +50%，形成"必须处理"的压力
+			var damage := _apply_weak(amount + enemy.strength, enemy)
+			damage = _apply_vulnerable(damage, player)
+			var dealt := player.take_damage(damage)
+			var vulnerable_amount := int(intent.get("vulnerable", 0))
+			player.add_status("vulnerable", vulnerable_amount)
+			log_message.emit(
+				"%s 使用「%s」：对玩家造成 %d 点伤害并施加 %d 次易伤" % [
+					enemy.display_name, intent_label, dealt, vulnerable_amount
+				]
+			)
+		"weak_attack":
+			# M4 扩展：攻击并附加虚弱——玩家接下来 2 次攻击伤害减半，逼玩家调整输出节奏
+			var damage := _apply_weak(amount + enemy.strength, enemy)
+			damage = _apply_vulnerable(damage, player)
+			var dealt := player.take_damage(damage)
+			var weak_amount := int(intent.get("weak", 0))
+			player.add_status("weak", weak_amount)
+			log_message.emit(
+				"%s 使用「%s」：对玩家造成 %d 点伤害并施加 %d 次虚弱" % [
+					enemy.display_name, intent_label, dealt, weak_amount
+				]
+			)
 		"block":
 			enemy.gain_block(amount)
 			log_message.emit(
 				"%s 使用「%s」：获得 %d 点格挡" % [enemy.display_name, intent_label, amount]
+			)
+		"charge":
+			# 蓄力：本回合不动，下回合重击（amount 仅供 UI 提示下回合伤害）
+			log_message.emit(
+				"%s 使用「%s」：蓄力，下回合重击 %d 点" % [
+					enemy.display_name, intent_label, amount
+				]
 			)
 		"strength":
 			# M4：力量与 attack_buff 统一为 strength（攻击加成整场叠加）
@@ -249,8 +290,35 @@ func _apply_effect(card: CardData, effect: Dictionary) -> void:
 			var converted := player.consume_faith(player.faith) * amount
 			player.gain_block(converted)
 			log_message.emit("「%s」：消耗全部信仰，转化 %d 点格挡" % [card.display_name, converted])
+		"apply_weak", "apply_vulnerable":
+			# M4 扩展：对主目标施加虚弱/易伤（次数制，攻击结算时触发消耗）
+			var target := _get_primary_enemy()
+			if target != null:
+				var status_name := "weak" if effect_type == "apply_weak" else "vulnerable"
+				target.add_status(status_name, amount)
+				log_message.emit("「%s」：对%s施加 %d 次%s" % [
+					card.display_name, target.display_name, amount,
+					"虚弱" if status_name == "weak" else "易伤"
+				])
+				enemy_changed.emit(enemies.find(target))
 		_:
 			push_warning("卡牌效果未实现：%s -> %s" % [card.id, effect_type])
+
+## M4 扩展：虚弱——攻击方攻击伤害减半（向下取整），触发后消耗 1 次
+func _apply_weak(damage: int, attacker: Combatant) -> int:
+	if attacker.weak > 0:
+		attacker.weak -= 1
+		attacker.status_changed.emit(attacker)
+		return floori(damage * 0.5)
+	return damage
+
+## M4 扩展：易伤——受击方受到攻击伤害 +50%（向下取整），触发后消耗 1 次
+func _apply_vulnerable(damage: int, target: Combatant) -> int:
+	if target.vulnerable > 0:
+		target.vulnerable -= 1
+		target.status_changed.emit(target)
+		return floori(damage * 1.5)
+	return damage
 
 ## M4：状态在拥有者回合开始结算——先扣血（无视格挡）再递减持续时间
 func _tick_combatant_statuses(combatant: Combatant) -> void:

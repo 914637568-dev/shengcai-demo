@@ -15,6 +15,9 @@ extends Resource
 ##   { "type": "block",       "amount": 10, "label": "祈祷" }
 ##   { "type": "strength",    "amount": 3,  "label": "狂暴" }
 ##   { "type": "poison_attack","amount": 4,  "poison": 3, "label": "淬毒刀刃" }
+##   { "type": "vulnerable_attack", "amount": 4, "vulnerable": 2, "label": "破隙撕咬" }
+##   { "type": "weak_attack", "amount": 6, "weak": 2, "label": "精神压制" }
+##   { "type": "charge",      "amount": 12, "label": "蓄力" }   # 本回合不动，下回合重击
 ## attack 的 amount 是基础伤害，结算时加上已累计的力量；poison_attack 额外对玩家施加中毒
 @export var intents: Array[Dictionary] = []
 @export var description: String = ""

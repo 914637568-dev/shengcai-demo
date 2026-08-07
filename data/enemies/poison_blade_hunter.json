@@ -7,6 +7,7 @@
   "intents": [
     { "type": "attack", "amount": 5, "label": "毒刃突刺" },
     { "type": "poison_attack", "amount": 4, "poison": 3, "label": "淬毒刀刃" },
+    { "type": "vulnerable_attack", "amount": 4, "vulnerable": 2, "label": "破隙撕咬" },
     { "type": "block", "amount": 6, "label": "侧身回避" },
     { "type": "strength", "amount": 2, "label": "猎杀本能" },
     { "type": "attack", "amount": 9, "label": "致命背刺" }

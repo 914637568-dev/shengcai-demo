@@ -37,6 +37,7 @@ theme_override_constants/separation = 14
 layout_mode = 2
 
 [node name="PlayerPanel" type="VBoxContainer" parent="Margin/Root/TopBar"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -51,6 +52,18 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "生命：0 / 0"
+
+[node name="PlayerHpBarBack" type="ColorRect" parent="Margin/Root/TopBar/PlayerPanel"]
+layout_mode = 2
+custom_minimum_size = Vector2(200, 10)
+color = Color(0.18, 0.12, 0.12, 1)
+
+[node name="PlayerHpBarFill" type="ColorRect" parent="Margin/Root/TopBar/PlayerPanel/PlayerHpBarBack"]
+unique_name_in_owner = true
+layout_mode = 1
+offset_right = 200.0
+offset_bottom = 10.0
+color = Color(0.72, 0.24, 0.2, 1)
 
 [node name="PlayerBlockLabel" type="Label" parent="Margin/Root/TopBar/PlayerPanel"]
 unique_name_in_owner = true
@@ -87,6 +100,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="EnemyPanel" type="VBoxContainer" parent="Margin/Root/TopBar"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -104,6 +118,18 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "生命：0 / 0"
 horizontal_alignment = 2
+
+[node name="EnemyHpBarBack" type="ColorRect" parent="Margin/Root/TopBar/EnemyPanel"]
+layout_mode = 2
+custom_minimum_size = Vector2(200, 10)
+color = Color(0.2, 0.12, 0.12, 1)
+
+[node name="EnemyHpBarFill" type="ColorRect" parent="Margin/Root/TopBar/EnemyPanel/EnemyHpBarBack"]
+unique_name_in_owner = true
+layout_mode = 1
+offset_right = 200.0
+offset_bottom = 10.0
+color = Color(0.88, 0.3, 0.24, 1)
 
 [node name="EnemyBlockLabel" type="Label" parent="Margin/Root/TopBar/EnemyPanel"]
 unique_name_in_owner = true

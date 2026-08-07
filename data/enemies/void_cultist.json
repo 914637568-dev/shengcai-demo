@@ -6,8 +6,9 @@
   "description": "被虚界低语侵蚀的狂热者，挥动着未经许可的武器。",
   "intents": [
     { "type": "attack", "amount": 6, "label": "虚潮射击" },
+    { "type": "charge", "amount": 12, "label": "虚潮蓄力" },
+    { "type": "attack", "amount": 12, "label": "致命重击" },
     { "type": "block", "amount": 8, "label": "虚潮祈祷" },
-    { "type": "strength", "amount": 3, "label": "虚潮狂暴" },
-    { "type": "attack", "amount": 10, "label": "致命射击" }
+    { "type": "attack", "amount": 6, "label": "虚潮射击" }
   ]
 }

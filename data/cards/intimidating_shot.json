@@ -1,0 +1,15 @@
+{
+  "id": "intimidating_shot",
+  "display_name": "威吓射击",
+  "cost": 1,
+  "rarity": "common",
+  "type": "attack",
+  "damage": 3,
+  "hits": 1,
+  "block": 0,
+  "description": "造成 3 点伤害，敌人接下来的 2 次攻击伤害减半。",
+  "tags": ["远程"],
+  "effects": [
+    { "type": "apply_weak", "amount": 2 }
+  ]
+}

@@ -22,6 +22,12 @@ var faith: int = 0
 ## M4：中毒 / 燃烧。回合开始结算伤害后递减；层数叠加不清零
 var poison: int = 0
 var burn: int = 0
+## M4 扩展：虚弱 / 易伤（次数制）。攻击结算时触发并消耗：
+##   虚弱   —— 拥有者发起的攻击伤害减半
+##   易伤   —— 拥有者受到的攻击伤害 +50%
+## 次数制让玩家可以"对着敌人下回合意图精准上状态"，直接参与决策
+var weak: int = 0
+var vulnerable: int = 0
 
 func _init(
 	p_display_name: String,
@@ -93,6 +99,10 @@ func add_status(status_name: String, duration: int) -> void:
 			poison += duration
 		"burn":
 			burn += duration
+		"weak":
+			weak += duration
+		"vulnerable":
+			vulnerable += duration
 		_:
 			push_warning("未知状态：%s" % status_name)
 			return
