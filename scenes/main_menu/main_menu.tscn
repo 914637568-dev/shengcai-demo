@@ -45,6 +45,13 @@ theme_override_font_sizes/font_size = 20
 text = "卡牌构筑肉鸽 · 工作代号（正式名待定）"
 horizontal_alignment = 1
 
+[node name="DemoLabel" type="Label" parent="CenterContainer/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.66, 0.58, 1)
+theme_override_font_sizes/font_size = 16
+text = "内部测试 Demo v0.1 —— 目标：击败小 Boss「虚潮主教」"
+horizontal_alignment = 1
+
 [node name="StartButton" type="Button" parent="CenterContainer/VBox"]
 layout_mode = 2
 custom_minimum_size = Vector2(280, 48)
@@ -53,7 +60,7 @@ text = "开始游戏"
 [node name="BattleTestButton" type="Button" parent="CenterContainer/VBox"]
 layout_mode = 2
 custom_minimum_size = Vector2(280, 48)
-text = "战斗测试（M2）"
+text = "Boss 战斗测试"
 
 [node name="QuitButton" type="Button" parent="CenterContainer/VBox"]
 layout_mode = 2
