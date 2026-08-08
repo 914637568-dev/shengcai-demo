@@ -1,0 +1,12 @@
+{
+  "id": "purify_storm",
+  "display_name": "净化风暴",
+  "cost": 1,
+  "rarity": "common",
+  "type": "attack",
+  "damage": 6,
+  "hits": 1,
+  "block": 0,
+  "description": "造成 6 + 共鸣×3 点伤害。（共鸣机制待实现，当前仅用于构筑验证）",
+  "tags": ["圣歌", "祷言"]
+}

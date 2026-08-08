@@ -1,0 +1,26 @@
+{
+  "combos": [
+    {
+      "id": "faith_litany",
+      "name": "信仰连祷（虔诚祷言→净化风暴→终焉回响）",
+      "anchor": "faith_litany",
+      "required_ids": ["devout_prayer", "purify_storm", "final_echo"]
+    },
+    {
+      "id": "crossfire",
+      "name": "压制火网（弹幕 + 扫射 + 重击三标签）",
+      "anchor": "crossfire",
+      "required_tags": {
+        "弹幕": 1,
+        "扫射": 1,
+        "重击": 1
+      }
+    },
+    {
+      "id": "armor_break",
+      "name": "破甲突击（重击 + 穿刺两件套）",
+      "anchor": "armor_break",
+      "required_ids": ["annihilate_shot", "armor_piercing_sting"]
+    }
+  ]
+}

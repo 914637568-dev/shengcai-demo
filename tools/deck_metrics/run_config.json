@@ -1,0 +1,64 @@
+{
+  "hand_size": 5,
+  "energy": 3,
+  "dead_energy_floor": 2.0,
+  "formation_threshold": 0.1,
+  "max_battles": 8,
+  "reward_offers": 3,
+  "anchor_reward_ratio": 0.6,
+  "guarantee_missing_piece": true,
+  "runs": 100,
+  "seed": 20260808,
+  "load_demo_cards": true,
+  "starter_deck": {
+    "volley_shot": 3,
+    "defensive_shot": 2,
+    "tactical_dodge": 2,
+    "mind_scan": 1,
+    "mind_bolt": 1,
+    "laser_pistol": 1,
+    "faith_shield": 2
+  },
+  "anchors": {
+    "faith_litany": {
+      "name": "信仰连祷",
+      "pool": [
+        "devout_prayer",
+        "purify_storm",
+        "final_echo",
+        "faith_blade",
+        "faith_bulwark",
+        "hymn_echo",
+        "rose_beads",
+        "faith_shield"
+      ]
+    },
+    "crossfire": {
+      "name": "压制火网",
+      "pool": [
+        "annihilate_shot",
+        "barrage_shot",
+        "suppressive_fire",
+        "plasma_shot",
+        "gas_grenade",
+        "intimidating_shot",
+        "dragon_breath",
+        "chain_fang",
+        "battle_roar",
+        "armor_piercing_sting"
+      ]
+    },
+    "armor_break": {
+      "name": "破甲突击",
+      "pool": [
+        "annihilate_shot",
+        "armor_piercing_sting",
+        "chain_fang",
+        "battle_roar",
+        "intimidating_shot",
+        "volley_shot",
+        "dragon_breath"
+      ]
+    }
+  }
+}
