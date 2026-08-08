@@ -7,7 +7,8 @@ $PSNativeCommandUseErrorActionPreference = $false
 $tests = @(
 	"tests/test_card_loader.gd",
 	"tests/test_battle_loop.gd",
-	"tests/test_battle_scene.gd"
+	"tests/test_battle_scene.gd",
+	"tests/test_map_generator.gd"
 )
 
 $failed = @()
