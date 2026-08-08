@@ -32,6 +32,7 @@ const STARTING_DECK_IDS: Array[String] = [
 @onready var enemy_intent_label: Label = %EnemyIntentLabel
 @onready var turn_label: Label = %TurnLabel
 @onready var log_label: Label = %LogLabel
+@onready var log_scroll: ScrollContainer = %LogScroll
 @onready var end_turn_button: Button = %EndTurnButton
 @onready var hand_box: HBoxContainer = %HandBox
 
@@ -150,6 +151,8 @@ func _on_log_message(text: String) -> void:
 	if lines.size() > 40:
 		# 只保留最近 40 行，避免长战斗把日志撑出屏幕
 		log_label.text = "\n".join(lines.slice(lines.size() - 40))
+	# 新日志追加后滚动到底部（日志区固定高度，超出部分滚动查看）
+	log_scroll.scroll_vertical = 100000
 
 func _refresh_all() -> void:
 	# 飘字基准：信号已连接后先记录当前生命，之后任何生命变化才能算出差值

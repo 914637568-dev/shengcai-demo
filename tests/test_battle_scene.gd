@@ -11,6 +11,7 @@ func _initialize() -> void:
 	await _test_end_turn_deals_new_hand()
 	await _test_attack_visual_feedback()
 	await _test_input_lock_prevents_double_play()
+	await _test_log_does_not_push_hand_out()
 	if _failures == 0:
 		print("== 全部测试通过 ==")
 		quit(0)
@@ -93,6 +94,37 @@ func _test_end_turn_deals_new_hand() -> void:
 	_expect(next_intent.text.contains("深渊蓄力"), "新回合开始即显示下一意图（蓄力）")
 	# 防回归：回合结束后按钮必须解锁（_is_animating 复位后再刷新状态）
 	_expect(not end_turn_button.disabled, "第 2 回合结束回合按钮可用")
+
+	node.queue_free()
+	await process_frame
+
+## 防回归：日志过长时（多回合后）不得把卡牌/按钮挤出屏幕
+func _test_log_does_not_push_hand_out() -> void:
+	print("-- 日志过长不挤出手牌区")
+	var scene: PackedScene = load("res://scenes/battle/battle.tscn")
+	var node := scene.instantiate()
+	root.add_child(node)
+	await process_frame
+
+	var log_scroll := node.get_node("%LogScroll") as ScrollContainer
+	_expect(log_scroll != null, "日志滚动容器存在")
+
+	var hand_box := node.get_node("%HandBox") as HBoxContainer
+	var end_turn_button := node.get_node("%EndTurnButton") as Button
+	end_turn_button.pressed.emit()
+	await create_timer(0.6).timeout
+	var height_after_1 := log_scroll.size.y
+	for i in 3:
+		end_turn_button.pressed.emit()
+		await create_timer(0.6).timeout
+
+	var viewport_h := node.get_viewport().get_visible_rect().size.y
+	_expect(
+		hand_box.global_position.y + hand_box.size.y <= viewport_h + 1.0,
+		"4 个回合后手牌区仍在屏幕内"
+	)
+	# 修复本质：滚动区高度由布局分配，不随日志行数增长
+	_expect(absf(log_scroll.size.y - height_after_1) < 1.0, "日志区高度不随日志增长")
 
 	node.queue_free()
 	await process_frame
