@@ -55,6 +55,7 @@ text = "生命：0 / 0"
 
 [node name="PlayerHpBarBack" type="ColorRect" parent="Margin/Root/TopBar/PlayerPanel"]
 layout_mode = 2
+size_flags_horizontal = 0
 custom_minimum_size = Vector2(200, 10)
 color = Color(0.18, 0.12, 0.12, 1)
 
@@ -121,6 +122,7 @@ horizontal_alignment = 2
 
 [node name="EnemyHpBarBack" type="ColorRect" parent="Margin/Root/TopBar/EnemyPanel"]
 layout_mode = 2
+size_flags_horizontal = 8
 custom_minimum_size = Vector2(200, 10)
 color = Color(0.2, 0.12, 0.12, 1)
 

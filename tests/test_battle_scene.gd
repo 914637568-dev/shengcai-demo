@@ -77,6 +77,9 @@ func _test_end_turn_deals_new_hand() -> void:
 		enemy_intent.text.contains("亵渎之雷") and enemy_intent.text.contains("10"),
 		"敌人意图显示攻击数值"
 	)
+	# 防回归：满血时血条必须满宽（背景条拉伸不得让填充显得不满）
+	var enemy_bar := node.get_node("%EnemyHpBarFill") as ColorRect
+	_expect(absf(enemy_bar.size.x - 200.0) < 0.5, "Boss 满血时血条满宽")
 
 	var end_turn_button := node.get_node("%EndTurnButton") as Button
 	end_turn_button.pressed.emit()
@@ -88,6 +91,8 @@ func _test_end_turn_deals_new_hand() -> void:
 	# 修复防回归：意图必须在新回合开始立即切换（不等玩家出牌）
 	var next_intent := node.get_node("%EnemyIntentLabel") as Label
 	_expect(next_intent.text.contains("深渊蓄力"), "新回合开始即显示下一意图（蓄力）")
+	# 防回归：回合结束后按钮必须解锁（_is_animating 复位后再刷新状态）
+	_expect(not end_turn_button.disabled, "第 2 回合结束回合按钮可用")
 
 	node.queue_free()
 	await process_frame

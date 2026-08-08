@@ -127,6 +127,8 @@ func _on_end_turn_pressed() -> void:
 	await get_tree().create_timer(0.45).timeout
 	_controller.end_player_turn()
 	_is_animating = false
+	# 必须在解锁后再刷新按钮状态，否则按钮会停留在"动画中"的禁用态
+	_refresh_turn()
 
 func _on_card_button_pressed(hand_index: int) -> void:
 	if _is_animating or not _is_running:
@@ -439,6 +441,7 @@ func _play_card_animation(button: Button, card: CardData) -> void:
 		_is_animating = false
 		_lock_hand(false)
 		ghost.queue_free()
+		_refresh_turn()
 	)
 
 ## M6：克隆手牌按钮作为飞行卡面（独立节点，原按钮刷新销毁不影响动画）
