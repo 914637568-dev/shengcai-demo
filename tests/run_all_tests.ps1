@@ -9,7 +9,14 @@ $tests = @(
 	"tests/test_battle_loop.gd",
 	"tests/test_battle_scene.gd",
 	"tests/test_map_generator.gd",
-	"tests/test_deck_metrics.gd"
+	"tests/test_deck_metrics.gd",
+	"tests/test_deck_presets.gd",
+	"tests/test_story_loader.gd",
+	"tests/test_story_scene.gd",
+	"tests/test_story_battle.gd",
+	"tests/test_reward_generator.gd",
+	"tests/test_blood_flow.gd",
+	"tests/test_relics.gd"
 )
 
 $failed = @()

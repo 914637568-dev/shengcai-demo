@@ -1,0 +1,8 @@
+{
+  "id": "mana_lock_chain",
+  "display_name": "禁魔锁链",
+  "rarity": "starter",
+  "type": "relic",
+  "description": "锁定 1 张手牌：回合结束不弃、锁定期间每回合少摸 1 张，直到打出或解锁。",
+  "tags": ["纯净"]
+}

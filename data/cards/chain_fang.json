@@ -4,9 +4,9 @@
   "cost": 1,
   "rarity": "common",
   "type": "attack",
-  "damage": 6,
+  "damage": 5,
   "hits": 2,
   "block": 0,
-  "description": "连续斩击两次，每次造成 6 点伤害。",
+  "description": "连续斩击两次，每次造成 5 点伤害。",
   "tags": ["近战", "链齿"]
 }

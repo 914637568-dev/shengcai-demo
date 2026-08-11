@@ -1,0 +1,259 @@
+{
+  "id": "judgement_chain",
+  "title": "灯塔与圣像",
+  "start_node": "n0_deck_choice",
+  "nodes": [
+    {
+      "id": "n0_deck_choice",
+      "type": "event",
+      "title": "卡组选择",
+      "text": "圣裁局的卷宗已经铺开。接下来你将经历两条相连的调查线：边境星环港的「静默灯塔」，与边陲殖民地的「灰烬礼拜堂」。\n\n出发前，选择你的作战卡组。",
+      "image": "res://assets/art/story/deck_choice.png",
+      "choices": [
+        {
+          "label": "纯净连击 · 奇迹流",
+          "next": "lt_briefing",
+          "outcome": { "deck_id": "pure_miracle", "corruption_delta": 0 }
+        },
+        {
+          "label": "腐化数值 · 战斗爽流",
+          "next": "lt_briefing",
+          "outcome": { "deck_id": "corruption_onslaught", "corruption_delta": 10 }
+        }
+      ]
+    },
+    {
+      "id": "lt_briefing",
+      "type": "event",
+      "title": "第一章 · 开场简报",
+      "text": "圣裁局转来一段来自边境星环港「静默灯塔」的求救信号：\n\n「舵手室在唱歌，我们排队去修引擎。」\n\n信号末尾压着半个旧圣裁局暗记。指令只有一句：找到暗记的来源，把结果带回来。别多管闲事。",
+      "image": "res://assets/art/story/lt_briefing.png",
+      "choices": [
+        { "label": "接受任务，启程", "next": "lt_harbor" }
+      ]
+    },
+    {
+      "id": "lt_harbor",
+      "type": "event",
+      "title": "静默的港务局",
+      "text": "停靠区没有尸体，只有七双朝不同方向迈出又折返的脚印。日志终端上最后一条记录：\n\n「他们说要修引擎。他们唱的是引擎的歌。」",
+      "image": "res://assets/art/story/lt_harbor.png",
+      "choices": [
+        {
+          "label": "A. 查阅港务日志",
+          "next": "lt_requiem_battle",
+          "outcome": { "intel": 15, "reveal_intent": true }
+        },
+        {
+          "label": "B. 直接清空停靠区",
+          "next": "lt_requiem_battle",
+          "outcome": { "opening_block": 8 }
+        }
+      ]
+    },
+    {
+      "id": "lt_requiem_battle",
+      "type": "battle",
+      "title": "船员的安魂曲",
+      "enemies": [
+        { "id": "void_cultist", "count": 2 }
+      ],
+      "next": "lt_survivor"
+    },
+    {
+      "id": "lt_survivor",
+      "type": "event",
+      "title": "货舱里的幸存者",
+      "text": "货舱深处，一个女孩蜷在冷冻柜里，皮肤苍白，手腕有虚潮标记的旧疤。她说她叫薇拉，说船员们「听到舵手室在唱歌，就排队去修引擎了」。她请求你带她走。",
+      "image": "res://assets/art/story/lt_survivor.png",
+      "choices": [
+        {
+          "label": "A. 带她走",
+          "next": "lt_threshold_battle",
+          "outcome": { "flags": ["vila_trust"] }
+        },
+        {
+          "label": "B. 先搜货物再决定",
+          "next": "lt_threshold_battle",
+          "outcome": { "evidence": 2, "corruption_delta": 3, "flags": ["vila_hates"] }
+        }
+      ]
+    },
+    {
+      "id": "lt_threshold_battle",
+      "type": "battle",
+      "title": "舵手室门前",
+      "enemies": [
+        { "id": "poison_blade_hunter", "count": 1 },
+        { "id": "void_cultist", "count": 1 }
+      ],
+      "next": "lt_choir"
+    },
+    {
+      "id": "lt_choir",
+      "type": "event",
+      "title": "舵手室的歌",
+      "text": "舵手室里，船员的「尸体」整齐站在操控台前合唱——不是邪教，是某种共生仪式。你明白了：信号不是求救，是邀请。控制台上放着一枚旧圣裁局徽章。",
+      "image": "res://assets/art/story/lt_choir.png",
+      "choices": [
+        {
+          "label": "A. 打断合唱",
+          "next": "lt_final_battle",
+          "outcome": { "evidence": 3 }
+        },
+        {
+          "label": "B. 让合唱完成",
+          "next": "lt_final_battle",
+          "outcome": { "corruption_delta": 5, "flags": ["choir_let_continue", "boss_buff"] }
+        }
+      ]
+    },
+    {
+      "id": "lt_final_battle",
+      "type": "battle",
+      "title": "决战：舵手室",
+      "enemies": [
+        { "id": "void_tide_bishop", "count": 1 }
+      ],
+      "next": "lt_epilogue"
+    },
+    {
+      "id": "lt_epilogue",
+      "type": "event",
+      "title": "第一章 · 尾声",
+      "text": "战斗结束后，你从控制台上取下那枚旧徽章。徽章背面刻着一组坐标，指向一颗叫「灰烬礼拜堂」的边陲殖民地。\n\n圣裁局的回信比想象中来得更快——不是嘉奖，是新的命令：那里有另一枚同样的暗记，和一场正在发酵的教派指控。\n\n静默灯塔的事，还没有结束。",
+      "image": "res://assets/art/story/lt_epilogue.png",
+      "choices": [
+        { "label": "前往灰烬礼拜堂", "next": "icon_briefing" }
+      ]
+    },
+    {
+      "id": "icon_briefing",
+      "type": "event",
+      "title": "第二章 · 开场简报",
+      "text": "边陲殖民地「灰烬礼拜堂」爆发教派指控。治安官报告：全村崇拜虚潮圣像。逃出来的村民却说：执法队把真圣像换成了伪造的虚潮标记，栽赃整村，为了底下的矿脉。\n\n你只有一次圣裁局授权的调查窗口。",
+      "image": "res://assets/art/story/icon_briefing.png",
+      "choices": [
+        { "label": "进入调查", "next": "icon_fork" }
+      ]
+    },
+    {
+      "id": "icon_fork",
+      "type": "event",
+      "title": "岔路",
+      "text": "进村前，两个信使同时找到你——治安官的机侍递上执法记录，村民的女孩递来一段录音。",
+      "image": "res://assets/art/story/icon_fork.png",
+      "choices": [
+        {
+          "label": "A. 先审执法记录",
+          "next": "icon_order_battle",
+          "outcome": { "evidence": 1, "corruption_delta": -2, "flags": ["route_order"] }
+        },
+        {
+          "label": "B. 先听录音",
+          "next": "icon_night_battle",
+          "outcome": { "evidence": 1, "flags": ["route_trust"] }
+        }
+      ]
+    },
+    {
+      "id": "icon_order_battle",
+      "type": "battle",
+      "title": "秩序的代价",
+      "enemies": [
+        { "id": "void_cultist", "count": 2 }
+      ],
+      "next": "icon_icon"
+    },
+    {
+      "id": "icon_night_battle",
+      "type": "battle",
+      "title": "黑夜里的脚步",
+      "enemies": [
+        { "id": "poison_blade_hunter", "count": 1 }
+      ],
+      "next": "icon_icon"
+    },
+    {
+      "id": "icon_icon",
+      "type": "event",
+      "title": "圣像的两张脸",
+      "text": "礼拜堂地下找到圣像。它一面是四十年的守护铭文，另一面浮雕着潮汐吞舟。治安官站在门口等你交出来。",
+      "image": "res://assets/art/story/icon_icon.png",
+      "choices": [
+        {
+          "label": "A. 烧掉圣像",
+          "next": "icon_warden_battle",
+          "outcome": { "faith": 15, "evidence": -2, "corruption_delta": -5, "flags": ["icon_burned"] }
+        },
+        {
+          "label": "B. 私藏圣像",
+          "next": "icon_choir_battle",
+          "outcome": { "evidence": 3, "corruption_delta": 8, "add_curse": "void_whisper", "add_card": "blood_oath_contract", "flags": ["icon_hidden", "village_alive"] }
+        },
+        {
+          "label": "C. 转交圣裁局",
+          "next": "icon_choir_battle",
+          "outcome": { "influence": 20, "corruption_delta": -5, "flags": ["icon_turned_in"] }
+        }
+      ]
+    },
+    {
+      "id": "icon_warden_battle",
+      "type": "battle",
+      "title": "决战：铁面执刑官",
+      "enemies": [
+        { "id": "iron_mask_warden", "count": 1 }
+      ],
+      "next": "icon_ending"
+    },
+    {
+      "id": "icon_choir_battle",
+      "type": "battle",
+      "title": "决战：唱诗班主",
+      "enemies": [
+        { "id": "choir_master", "count": 1 }
+      ],
+      "next": "icon_ending"
+    },
+    {
+      "id": "icon_ending",
+      "type": "ending",
+      "title": "最终结局",
+      "variants": [
+        {
+          "title": "深夜",
+          "flag": "choir_let_continue",
+          "image": "res://assets/art/story/icon_ending_night.png",
+          "text": "你唱过舵手室的歌，又带着灰烬礼拜堂的圣像走进深夜。两段旋律在你身体里渐渐合流——\n\n你不是调查者，你是下一个信号。"
+        },
+        {
+          "title": "深夜",
+          "corruption_min": 8,
+          "evidence_max": 4,
+          "image": "res://assets/art/story/icon_ending_night.png",
+          "text": "你带着圣像走进深夜。矿脉的账目、执法队的名单、村民的证词——全都留在身后。\n\n下一份来自灰烬礼拜堂的报告，将由你署名发布。"
+        },
+        {
+          "title": "真相与废墟",
+          "evidence_min": 5,
+          "flag": "village_alive",
+          "image": "res://assets/art/story/icon_ending_truth.png",
+          "text": "你证明了双方都在撒谎：圣像是赝品，栽赃者另有其人。加上静默灯塔带回来的证据，整条暗线终于拼合。\n\n灰烬礼拜堂被废弃，村民散了，治安官被调离。你知道了真相，也失去了所有盟友。"
+        },
+        {
+          "title": "升迁",
+          "flag": "icon_turned_in",
+          "image": "res://assets/art/story/icon_ending_promotion.png",
+          "text": "圣像被转交圣裁局，两桩案件一并结案，你获得嘉奖。灰烬礼拜堂的村民被带走「审查」，名单最后一行写着：重新安置。\n\n你升迁了。名单永远印在记忆里。"
+        },
+        {
+          "title": "灰烬中的审判",
+          "default": true,
+          "image": "res://assets/art/story/icon_ending.png",
+          "text": "圣像化为灰烬，礼拜堂在烈火中沉默。治安官满意地离开，村民们在你身后跪下——不知道是在感谢你，还是在诅咒你。\n\n你烧掉了答案，也烧掉了问题。静默灯塔的徽章还在口袋里发烫。"
+        }
+      ]
+    }
+  ]
+}

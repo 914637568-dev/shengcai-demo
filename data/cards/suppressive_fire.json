@@ -4,9 +4,9 @@
   "cost": 1,
   "rarity": "common",
   "type": "attack",
-  "damage": 4,
+  "damage": 3,
   "hits": 3,
   "block": 0,
-  "description": "连续射击三次，每次造成 4 点伤害。",
+  "description": "连续射击三次，每次造成 3 点伤害。",
   "tags": ["远程", "扫射"]
 }

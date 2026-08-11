@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cgdl5kqg473r3"]
 
-[ext_resource type="Script" path="res://scenes/main_menu/main_menu.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://cruy6fawjc10l" path="res://scenes/main_menu/main_menu.gd" id="1_main"]
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=2138372240]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_main")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1696806647]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,7 +20,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.07, 0.045, 0.05, 1)
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=295569211]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,45 +28,90 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBox" type="VBoxContainer" parent="CenterContainer"]
+[node name="VBox" type="VBoxContainer" parent="CenterContainer" unique_id=2140082727]
 layout_mode = 2
 theme_override_constants/separation = 28
 
-[node name="Title" type="Label" parent="CenterContainer/VBox"]
+[node name="Title" type="Label" parent="CenterContainer/VBox" unique_id=1109420612]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.79, 0.64, 0.16, 1)
 theme_override_font_sizes/font_size = 72
 text = "圣裁"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="CenterContainer/VBox"]
+[node name="Subtitle" type="Label" parent="CenterContainer/VBox" unique_id=398258697]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "卡牌构筑肉鸽 · 工作代号（正式名待定）"
 horizontal_alignment = 1
 
-[node name="DemoLabel" type="Label" parent="CenterContainer/VBox"]
+[node name="DemoLabel" type="Label" parent="CenterContainer/VBox" unique_id=1194930325]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.66, 0.58, 1)
 theme_override_font_sizes/font_size = 16
-text = "内部测试 Demo v0.1 —— 目标：击败小 Boss「虚潮主教」"
+text = "完整剧情《灯塔与圣像》：卡组选择 → 静默灯塔 → 双面圣像"
 horizontal_alignment = 1
 
-[node name="StartButton" type="Button" parent="CenterContainer/VBox"]
-layout_mode = 2
+[node name="StartButton" type="Button" parent="CenterContainer/VBox" unique_id=1076469495]
+visible = false
 custom_minimum_size = Vector2(280, 48)
+layout_mode = 2
 text = "开始游戏"
 
-[node name="BattleTestButton" type="Button" parent="CenterContainer/VBox"]
-layout_mode = 2
+[node name="PureDeckButton" type="Button" parent="CenterContainer/VBox" unique_id=1512092589]
+visible = false
 custom_minimum_size = Vector2(280, 48)
-text = "Boss 战斗测试"
+layout_mode = 2
+text = "纯净连击 · 奇迹流"
 
-[node name="QuitButton" type="Button" parent="CenterContainer/VBox"]
-layout_mode = 2
+[node name="CorruptionDeckButton" type="Button" parent="CenterContainer/VBox" unique_id=1479295273]
+visible = false
 custom_minimum_size = Vector2(280, 48)
+layout_mode = 2
+text = "腐化数值 · 战斗爽流"
+
+[node name="StoryDivider" type="Label" parent="CenterContainer/VBox" unique_id=1903194832]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.5, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+text = "—— 故事模式 ——"
+horizontal_alignment = 1
+
+[node name="FullStoryButton" type="Button" parent="CenterContainer/VBox" unique_id=1456516710]
+custom_minimum_size = Vector2(280, 48)
+layout_mode = 2
+text = "故事模式：灯塔与圣像"
+
+[node name="StoryDebugDivider" type="Label" parent="CenterContainer/VBox" unique_id=1241381761]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.5, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+text = "—— 单章调试（机制演示卡组）——"
+horizontal_alignment = 1
+
+[node name="LighthouseStoryButton" type="Button" parent="CenterContainer/VBox" unique_id=635733869]
+visible = false
+custom_minimum_size = Vector2(280, 48)
+layout_mode = 2
+text = "《静默灯塔》"
+
+[node name="TwinIconStoryButton" type="Button" parent="CenterContainer/VBox" unique_id=1205735142]
+visible = false
+custom_minimum_size = Vector2(280, 48)
+layout_mode = 2
+text = "《双面圣像》"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/VBox" unique_id=365415434]
+custom_minimum_size = Vector2(280, 48)
+layout_mode = 2
 text = "退出"
 
 [connection signal="pressed" from="CenterContainer/VBox/StartButton" to="." method="_on_start_pressed"]
-[connection signal="pressed" from="CenterContainer/VBox/BattleTestButton" to="." method="_on_battle_test_pressed"]
+[connection signal="pressed" from="CenterContainer/VBox/PureDeckButton" to="." method="_on_pure_deck_pressed"]
+[connection signal="pressed" from="CenterContainer/VBox/CorruptionDeckButton" to="." method="_on_corruption_deck_pressed"]
+[connection signal="pressed" from="CenterContainer/VBox/FullStoryButton" to="." method="_on_full_story_pressed"]
+[connection signal="pressed" from="CenterContainer/VBox/LighthouseStoryButton" to="." method="_on_lighthouse_story_pressed"]
+[connection signal="pressed" from="CenterContainer/VBox/TwinIconStoryButton" to="." method="_on_twin_icon_story_pressed"]
 [connection signal="pressed" from="CenterContainer/VBox/QuitButton" to="." method="_on_quit_pressed"]

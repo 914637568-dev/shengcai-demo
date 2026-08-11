@@ -1,0 +1,13 @@
+{
+  "id": "holy_inferno",
+  "display_name": "圣焰爆发",
+  "cost": 3,
+  "rarity": "rare",
+  "type": "attack",
+  "damage": 12,
+  "hits": 1,
+  "block": 0,
+  "damage_per_faith": 5,
+  "description": "造成 12 + 5×信仰 点伤害。",
+  "tags": ["圣歌", "祷言"]
+}

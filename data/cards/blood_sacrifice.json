@@ -1,0 +1,16 @@
+{
+  "id": "blood_sacrifice",
+  "display_name": "血祭",
+  "cost": 2,
+  "rarity": "common",
+  "type": "skill",
+  "damage": 0,
+  "hits": 1,
+  "block": 0,
+  "description": "自身受到 6 点伤害，获得 3 点力量。",
+  "tags": ["腐化", "献祭"],
+  "effects": [
+    { "type": "self_damage", "amount": 6 },
+    { "type": "gain_strength", "amount": 3 }
+  ]
+}

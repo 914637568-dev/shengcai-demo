@@ -3,10 +3,11 @@
   "display_name": "虔诚祷言",
   "cost": 0,
   "rarity": "common",
-  "type": "defense",
+  "type": "skill",
   "damage": 0,
+  "hits": 1,
   "block": 0,
-  "description": "获得 2 点信仰，本回合共鸣 +1。（共鸣机制待实现，当前仅用于构筑验证）",
+  "description": "获得 2 点信仰。",
   "tags": ["圣歌", "祷言"],
   "effects": [
     { "type": "gain_faith", "amount": 2 }

@@ -4,6 +4,19 @@ extends Control
 ## 卡组/敌人目前是占位配置，阶段 3 接入 RunState 后替换。
 
 const EnemyLoader := preload("res://scripts/data/enemy_loader.gd")
+const DeckLoader := preload("res://scripts/data/deck_loader.gd")
+const RelicLoader := preload("res://scripts/data/relic_loader.gd")
+
+## 主菜单可选卡组预设：RunState.selected_deck_id → 预设文件路径。
+## 未选择（空 id）或预设加载失败时回退到 STARTING_DECK_IDS（机制演示卡组）。
+const DECK_PRESETS := {
+	"pure_miracle": "res://data/decks/pure_miracle.json",
+	"corruption_onslaught": "res://data/decks/corruption_onslaught.json",
+}
+const DECK_NAMES := {
+	"pure_miracle": "基础卡组 · 纯净倾向",
+	"corruption_onslaught": "基础卡组 · 腐化倾向",
+}
 
 ## 占位初始卡组（10 张）：覆盖 M2 基础循环（攻击/防御/抽牌）与 M4 全部状态机制。
 ## 战斗只从初始卡组抽牌（当前没有卡牌奖励系统），新卡必须加进来才能被抽到。
@@ -16,6 +29,8 @@ const STARTING_DECK_IDS: Array[String] = [
 	"armor_piercing_sting", "annihilate_shot",
 	"defensive_shot", "rose_beads",
 ]
+
+var _deck_name := "机制演示卡组"
 
 @onready var player_panel: Control = %PlayerPanel
 @onready var enemy_panel: Control = %EnemyPanel
@@ -31,13 +46,20 @@ const STARTING_DECK_IDS: Array[String] = [
 @onready var enemy_status_label: Label = %EnemyStatusLabel
 @onready var enemy_intent_label: Label = %EnemyIntentLabel
 @onready var turn_label: Label = %TurnLabel
+@onready var deck_name_label: Label = %DeckNameLabel
+@onready var relic_label: Label = %RelicLabel
 @onready var log_label: Label = %LogLabel
 @onready var log_scroll: ScrollContainer = %LogScroll
 @onready var end_turn_button: Button = %EndTurnButton
+@onready var continue_button: Button = %ContinueButton
 @onready var hand_box: HBoxContainer = %HandBox
 
 var _controller: BattleController
 var _is_running := true
+## 故事模式：战斗结束后记录胜负，供继续按钮跳转
+var _story_victory := false
+## 故事模式：跳转防重（自动跳转与手动点击都可能触发）
+var _story_transitioning := false
 ## M5：记录上一帧生命，用于伤害飘字计算（hp_changed 不带旧值）
 var _prev_player_hp := -1
 var _prev_enemy_hp := -1
@@ -57,10 +79,43 @@ func _ready() -> void:
 	_build_battle()
 	_connect_signals()
 	_init_sfx()
+	_play_bgm()
+	deck_name_label.text = "卡组：" + _deck_name
+	_apply_relics()
 	_refresh_all()
+
+## M10：从 RunState 写入遗物并刷新 UI
+func _apply_relics() -> void:
+	if _controller != null:
+		_controller.relics = RunState.relics.duplicate()
+	_refresh_relic_label()
+
+## M10：遗物栏显示（含操作提示）
+func _refresh_relic_label() -> void:
+	var names := PackedStringArray()
+	for relic_id in RunState.relics:
+		var relic = RelicLoader.load_from_file("res://data/relics/%s.json" % relic_id)
+		if relic != null:
+			names.append(relic.display_name)
+	if names.is_empty():
+		relic_label.text = "遗物：—"
+		return
+	var hint := ""
+	if RunState.relics.has("mana_lock_chain"):
+		hint = "（右键手牌锁定/解锁）"
+	elif RunState.relics.has("corruption_incense"):
+		hint = "（右键手牌献祭）"
+	relic_label.text = "遗物：" + " · ".join(names) + hint
 
 func _build_battle() -> void:
 	var player := Combatant.new("调查官", 80)
+	# 整局腐化值写入玩家（Demo 由主菜单固定给定；战斗中不变化）。
+	# 取非负：故事模式允许负值缓冲，但腐化卡伤害不应为负
+	player.corruption = maxi(0, RunState.corruption)
+	# 故事模式：敌人与开场增益全部来自 StoryState 待开配置
+	if StoryState.is_story_active():
+		_build_story_battle(player)
+		return
 	# 当前默认敌人为小 Boss「虚潮主教」：决策必须正确才能取胜。
 	# 普通敌人（虚潮信徒/暗渊猎手）数据保留，阶段 3 地图接入后按节点分配难度。
 	var enemy_data := EnemyLoader.load_from_file("res://data/enemies/void_tide_bishop.json")
@@ -70,13 +125,81 @@ func _build_battle() -> void:
 	var enemy := Combatant.new(
 		enemy_data.display_name, enemy_data.max_hp, enemy_data.base_damage, enemy_data.intents
 	)
-	var starting_cards: Array[CardData] = []
+	var starting_cards: Array[CardData] = _build_starting_deck()
+	_controller = BattleController.new(player, [enemy], starting_cards)
+
+## 故事模式战斗：按待开配置加载敌人，应用开场格挡与 Boss 强化
+func _build_story_battle(player: Combatant) -> void:
+	var pending: Dictionary = StoryState.take_pending_battle()
+	var enemies: Array[Combatant] = []
+	var boss_buff := bool(pending.get("boss_buff", false))
+	for entry in pending.get("enemies", []):
+		var enemy_data := EnemyLoader.load_from_file(
+			"res://data/enemies/%s.json" % str(entry.get("id", ""))
+		)
+		if enemy_data == null:
+			push_error("故事战斗无法加载敌人：%s" % str(entry.get("id", "")))
+			continue
+		var count := int(entry.get("count", 1))
+		for i in count:
+			var enemy := Combatant.new(
+				enemy_data.display_name, enemy_data.max_hp, enemy_data.base_damage, enemy_data.intents
+			)
+			# 让合唱完成的代价：最终 Boss +20 生命
+			if boss_buff and enemies.is_empty():
+				enemy.max_hp += 20
+				enemy.hp += 20
+			enemies.append(enemy)
+	if enemies.is_empty():
+		# 数据缺失兜底：回退默认小 Boss，避免白屏
+		push_error("故事战斗没有可用敌人，回退默认小 Boss")
+		var enemy_data := EnemyLoader.load_from_file("res://data/enemies/void_tide_bishop.json")
+		if enemy_data != null:
+			enemies.append(Combatant.new(
+				enemy_data.display_name, enemy_data.max_hp, enemy_data.base_damage, enemy_data.intents
+			))
+	if enemies.is_empty():
+		return
+	var starting_cards: Array[CardData] = _build_starting_deck()
+	_controller = BattleController.new(player, enemies, starting_cards)
+	# 开场格挡在控制器构建后追加：回合开始时清格挡逻辑已执行完毕，格挡可持续到敌人行动
+	var opening_block := int(pending.get("opening_block", 0))
+	if opening_block > 0:
+		player.gain_block(opening_block)
+
+## 按主菜单选择加载卡组预设；失败/未选择时回退机制演示卡组（场景测试依赖 STARTING_DECK_IDS）
+func _build_starting_deck() -> Array[CardData]:
+	# 局内累积牌组优先：故事模式第一场战斗后由奖励系统持续追加，
+	# 之后每场战斗都从这个累积牌组发牌，构筑才会跨战斗成型。
+	if not RunState.current_deck.is_empty():
+		var run_cards: Array[CardData] = []
+		for card_id in RunState.current_deck:
+			var card := CardDB.get_card(card_id)
+			if card != null:
+				run_cards.append(card)
+		if not run_cards.is_empty():
+			_deck_name = str(DECK_NAMES.get(RunState.selected_deck_id, "故事卡组"))
+			return run_cards
+	var preset_path: String = DECK_PRESETS.get(RunState.selected_deck_id, "")
+	if not preset_path.is_empty():
+		var preset: Dictionary = DeckLoader.load_from_file(preset_path)
+		if not preset.is_empty() and not preset["cards"].is_empty():
+			_deck_name = str(preset["display_name"])
+			var preset_cards: Array[CardData] = []
+			var preset_ids: Array[String] = []
+			for card in preset["cards"]:
+				preset_cards.append(card)
+				preset_ids.append(card.id)
+			# 懒初始化：把预设牌组写入局内累积状态，供后续奖励追加
+			RunState.current_deck = preset_ids.duplicate()
+			return preset_cards
+	var cards: Array[CardData] = []
 	for card_id in STARTING_DECK_IDS:
 		var card := CardDB.get_card(card_id)
 		# 数据缺失时跳过而非塞入 null，避免运行期炸牌库
 		if card != null:
-			starting_cards.append(card)
-	_controller = BattleController.new(player, [enemy], starting_cards)
+			cards.append(card)
+	return cards
 
 func _connect_signals() -> void:
 	_controller.log_message.connect(_on_log_message)
@@ -92,7 +215,9 @@ func _connect_signals() -> void:
 		enemy.status_changed.connect(func(_c) -> void: _refresh_enemy())
 	# M5：生命变化直接驱动伤害飘字（回血/受击/状态伤害统一走这里）
 	_controller.player.hp_changed.connect(_on_player_hp_changed)
-	_controller.enemies[0].hp_changed.connect(_on_enemy_hp_changed)
+	# 多敌人战斗：每只敌人的血量变化都要驱动飘字与面板刷新（只连第一只会漏）
+	for enemy in _controller.enemies:
+		enemy.hp_changed.connect(_on_enemy_hp_changed)
 
 func _forward_card_played(card: CardData) -> void:
 	# 桥接到全局总线，供后续模块（奖励、叙事）订阅
@@ -118,6 +243,33 @@ func _on_battle_finished(victory: bool) -> void:
 	turn_label.add_theme_color_override(
 		"font_color", Color(0.6, 0.85, 0.55) if victory else Color(0.9, 0.35, 0.3)
 	)
+	# 故事模式：胜利后可继续推进剧情，失败则回主菜单
+	if StoryState.is_story_active():
+		_story_victory = victory
+		continue_button.visible = true
+		continue_button.text = "继续故事" if victory else "返回主菜单"
+		if victory:
+			# 自动进入剧情：短暂展示胜利结果后跳转，玩家也可点按钮提前继续
+			_auto_advance_story()
+
+func _on_continue_pressed() -> void:
+	_transition_story()
+
+func _auto_advance_story() -> void:
+	# 用信号连接而非 await：场景在等待期间被释放时，信号连接会自动清理，避免悬空协程
+	var timer := get_tree().create_timer(1.4)
+	timer.timeout.connect(_transition_story)
+
+## 统一跳转：胜利推进剧情，失败结束故事回主菜单
+func _transition_story() -> void:
+	if _story_transitioning:
+		return
+	_story_transitioning = true
+	if _story_victory and StoryState.advance_from_battle():
+		get_tree().change_scene_to_file("res://scenes/encounter/story_event.tscn")
+	else:
+		StoryState.finish_story()
+		get_tree().change_scene_to_file("res://scenes/main_menu/main_menu.tscn")
 
 func _on_end_turn_pressed() -> void:
 	if _is_animating or not _is_running:
@@ -157,8 +309,8 @@ func _on_log_message(text: String) -> void:
 func _refresh_all() -> void:
 	# 飘字基准：信号已连接后先记录当前生命，之后任何生命变化才能算出差值
 	_prev_player_hp = _controller.player.hp
-	if not _controller.enemies.is_empty():
-		_prev_enemy_hp = _controller.enemies[0].hp
+	var enemy := _current_enemy()
+	_prev_enemy_hp = enemy.hp if enemy != null else -1
 	_refresh_player()
 	_refresh_enemy()
 	_refresh_hand()
@@ -170,6 +322,9 @@ func _refresh_player() -> void:
 	player_hp_label.text = "生命：%d / %d" % [_controller.player.hp, _controller.player.max_hp]
 	player_block_label.text = "格挡：%d" % _controller.player.block
 	energy_label.text = "能量：%d / %d" % [_controller.energy, _controller.max_energy]
+	# M9：灵力溢散（本回合临时能量）单独标注
+	if _controller.temp_energy > 0:
+		energy_label.text += "（+%d 临时）" % _controller.temp_energy
 	player_status_label.text = _status_text(_controller.player, true)
 	if _player_bar_tween != null:
 		_player_bar_tween.kill()
@@ -178,8 +333,18 @@ func _refresh_player() -> void:
 func _refresh_enemy() -> void:
 	if _controller == null or _controller.enemies.is_empty():
 		return
-	var enemy := _controller.enemies[0]
+	# 当前主目标 = 第一个存活敌人（与战斗控制器的单体攻击目标一致）；
+	# 全部阵亡时回退显示第一只（已倒下），保证界面不空白
+	var enemy := _current_enemy()
+	if enemy == null:
+		enemy = _controller.enemies[0]
+	var alive_count := 0
+	for e in _controller.enemies:
+		if not e.is_dead():
+			alive_count += 1
 	enemy_name_label.text = enemy.display_name + ("（已倒下）" if enemy.is_dead() else "")
+	if alive_count > 1:
+		enemy_name_label.text += " · 剩余 %d 只" % alive_count
 	enemy_hp_label.text = "生命：%d / %d" % [enemy.hp, enemy.max_hp]
 	enemy_block_label.text = "格挡：%d" % enemy.block
 	enemy_status_label.text = _status_text(enemy, false)
@@ -201,6 +366,8 @@ func _refresh_enemy() -> void:
 		match intent_type:
 			"attack":
 				intent_text += " %d" % (amount + enemy.strength)
+			"armor_break":
+				intent_text += " %d（破防）" % (amount + enemy.strength)
 			"poison_attack":
 				intent_text += " %d（毒 %d）" % [
 					amount + enemy.strength, int(intent.get("poison", 0))
@@ -223,7 +390,7 @@ func _refresh_enemy() -> void:
 		# M5：意图类型用颜色区分，攻击红 / 毒刃紫 / 防御蓝 / 强化金
 		var intent_color := Color(0.95, 0.75, 0.3, 1)
 		match intent_type:
-			"attack":
+			"attack", "armor_break":
 				intent_color = Color(0.95, 0.4, 0.35, 1)
 			"poison_attack", "vulnerable_attack", "weak_attack":
 				intent_color = Color(0.8, 0.45, 0.9, 1)
@@ -255,8 +422,12 @@ func _refresh_hand() -> void:
 			lines.append(_damage_line(card))
 		elif card.block > 0:
 			lines.append(_block_line(card))
+		if card.hp_cost_percent > 0:
+			lines.append("血誓：割舍 %d%% 生命" % card.hp_cost_percent)
+		if card.low_hp_damage_bonus > 0:
+			lines.append("背水：生命低时 +%d 伤" % card.low_hp_damage_bonus)
 		for effect in card.effects:
-			var effect_text := _effect_text(str(effect.get("type", "")), int(effect.get("amount", 0)))
+			var effect_text := _effect_text(effect)
 			if not effect_text.is_empty():
 				lines.append(effect_text)
 		var button := Button.new()
@@ -264,7 +435,28 @@ func _refresh_hand() -> void:
 		button.text = "\n".join(lines)
 		button.disabled = not _is_running or _hand_locked
 		button.pressed.connect(_on_card_button_pressed.bind(i))
+		# M10：右键触发遗物操作（禁魔锁链锁定/解锁、腐化香炉献祭）
+		button.gui_input.connect(_on_card_gui_input.bind(i))
+		# M10：锁定卡高亮
+		if _controller.locked_card == card:
+			button.modulate = Color(1, 0.85, 0.4, 1)
 		hand_box.add_child(button)
+
+## M10：手牌右键 → 当前流派遗物操作（禁魔锁链锁定、腐化香炉献祭）
+func _on_card_gui_input(event: InputEvent, hand_index: int) -> void:
+	if not event is InputEventMouseButton:
+		return
+	var mouse_event := event as InputEventMouseButton
+	if not mouse_event.pressed or mouse_event.button_index != MOUSE_BUTTON_RIGHT:
+		return
+	if _controller == null or not _is_running or _hand_locked:
+		return
+	if _controller.has_relic("mana_lock_chain"):
+		_controller.toggle_lock_card(hand_index)
+		call_deferred("_refresh_hand")
+	elif _controller.has_relic("corruption_incense"):
+		_controller.sacrifice_card(hand_index)
+		call_deferred("_refresh_hand")
 
 func _damage_text(damage: int, hits: int) -> String:
 	return "%d×%d 伤害" % [damage, hits] if hits > 1 else "%d 伤害" % damage
@@ -274,8 +466,12 @@ func _damage_line(card: CardData) -> String:
 	var base := _damage_text(card.damage, card.hits)
 	if card.damage_per_faith > 0:
 		base += " + %d×信仰" % card.damage_per_faith
+	if card.damage_per_corruption > 0:
+		base += " + %d×腐化" % card.damage_per_corruption
 	if card.double_damage_vs_vulnerable:
 		base += "（易伤×2）"
+	if card.lifesteal_percent > 0:
+		base += "（吸血%d%%）" % card.lifesteal_percent
 	return base
 
 func _block_line(card: CardData) -> String:
@@ -289,6 +485,12 @@ func _status_text(combatant: Combatant, is_player: bool) -> String:
 	if is_player:
 		if combatant.faith > 0:
 			parts.append("信仰 %d" % combatant.faith)
+		if combatant.corruption > 0:
+			parts.append("腐化 %d" % combatant.corruption)
+		if combatant.wound > 0:
+			parts.append("撕裂 %d" % combatant.wound)
+		if combatant.berserk > 0:
+			parts.append("狂战")
 	if combatant.strength > 0:
 		parts.append("力量 %d" % combatant.strength)
 	if combatant.poison > 0:
@@ -301,7 +503,9 @@ func _status_text(combatant: Combatant, is_player: bool) -> String:
 		parts.append("易伤 %d" % combatant.vulnerable)
 	return "状态：" + " · ".join(parts) if not parts.is_empty() else "状态：—"
 
-func _effect_text(effect_type: String, amount: int) -> String:
+func _effect_text(effect: Dictionary) -> String:
+	var effect_type := str(effect.get("type", ""))
+	var amount := int(effect.get("amount", 0))
 	match effect_type:
 		"draw":
 			return "抽 %d 张" % amount
@@ -309,10 +513,41 @@ func _effect_text(effect_type: String, amount: int) -> String:
 			return "自伤 %d" % amount
 		"heal":
 			return "回血 %d" % amount
+		"heal_per_faith":
+			return "回复 %d×信仰 生命" % amount
 		"gain_strength":
 			return "力量 +%d" % amount
 		"gain_faith":
 			return "信仰 +%d" % amount
+		"temp_lifesteal":
+			return "本回合伤害牌吸血 %d%%" % amount
+		"energy_cap_up":
+			return "能量上限 +%d" % amount
+		"target_status_reward":
+			var status_name := "状态"
+			match str(effect.get("status", "")):
+				"vulnerable":
+					status_name = "易伤"
+				"weak":
+					status_name = "虚弱"
+				"poison":
+					status_name = "中毒"
+				"burn":
+					status_name = "燃烧"
+			var parts: Array[String] = []
+			if int(effect.get("energy", 0)) > 0:
+				parts.append("回能 %d" % int(effect.get("energy", 0)))
+			if int(effect.get("draw", 0)) > 0:
+				parts.append("抽 %d" % int(effect.get("draw", 0)))
+			if int(effect.get("gain_strength", 0)) > 0:
+				parts.append("力量 +%d" % int(effect.get("gain_strength", 0)))
+			if int(effect.get("heal", 0)) > 0:
+				parts.append("回血 %d" % int(effect.get("heal", 0)))
+			if int(effect.get("bonus_damage", 0)) > 0:
+				parts.append("额外 %d 伤" % int(effect.get("bonus_damage", 0)))
+			if parts.is_empty():
+				return "目标带%s时触发奖励" % status_name
+			return "目标带%s：%s" % [status_name, " + ".join(parts)]
 		"apply_poison":
 			return "中毒 %d 回合" % amount
 		"apply_burn":
@@ -323,10 +558,30 @@ func _effect_text(effect_type: String, amount: int) -> String:
 			return "虚弱 %d 次" % amount
 		"apply_vulnerable":
 			return "易伤 %d 次" % amount
+		"gain_temp_energy":
+			return "灵力溢散 %d" % amount
+		"gain_berserk":
+			return "狂战：下次回复翻倍"
+		"gain_wound":
+			return "撕裂 +%d" % amount
+		"wound_to_strength":
+			return "撕裂→力量 1:%d" % int(effect.get("rate", 1))
+		"wound_to_block_heal":
+			return "撕裂→格挡+回血 1:%d" % int(effect.get("block_rate", 1))
+		"full_hp_bonus":
+			return "满血：力量+%d、灵力溢散%d" % [int(effect.get("strength", 0)), int(effect.get("temp_energy", 0))]
+		"low_hp_reward":
+			return "背水：回能 %d" % int(effect.get("energy", 0))
+		"berserk_empower":
+			return "狂战时每段+%d" % int(effect.get("per_hit", 0))
 	return ""
 
 func _refresh_turn() -> void:
 	if _controller == null:
+		return
+	if not _is_running:
+		# 战斗已结束：保留"战斗胜利/失败"文案，避免被回合状态刷新覆盖
+		end_turn_button.disabled = true
 		return
 	end_turn_button.disabled = (
 		not _is_running
@@ -360,7 +615,11 @@ func _on_player_hp_changed(_combatant: Combatant) -> void:
 func _on_enemy_hp_changed(_combatant: Combatant) -> void:
 	if _controller == null or _controller.enemies.is_empty():
 		return
-	var hp := _controller.enemies[0].hp
+	var enemy := _current_enemy()
+	if enemy == null:
+		# 全部阵亡：飘字基准跟随最后一只，避免胜利瞬间误判血量变化
+		enemy = _controller.enemies[0]
+	var hp := enemy.hp
 	if _prev_enemy_hp >= 0:
 		var diff := _prev_enemy_hp - hp
 		if diff > 0:
@@ -374,6 +633,15 @@ func _on_enemy_hp_changed(_combatant: Combatant) -> void:
 			_spawn_damage_popup(enemy_panel, -diff, true)
 			_flash_panel(enemy_panel, true)
 	_prev_enemy_hp = hp
+
+## 当前主目标：第一个存活敌人；与 BattleController._get_primary_enemy 保持一致
+func _current_enemy() -> Combatant:
+	if _controller == null:
+		return null
+	for enemy in _controller.enemies:
+		if not enemy.is_dead():
+			return enemy
+	return null
 
 ## M5：伤害飘字——浮起 + 淡出，挂在场景根节点上避免被布局挤动
 func _spawn_damage_popup(anchor: Control, amount: int, is_heal: bool) -> void:
@@ -503,6 +771,15 @@ func _init_sfx() -> void:
 	_sfx_kill = _make_audio_player(_make_kill_sfx())
 	for player in [_sfx_play, _sfx_hit, _sfx_kill]:
 		add_child(player)
+
+## 按主菜单选择的卡组播放背景音乐（纯净/腐化各一首）；
+## 文件缺失时静默跳过，避免打包/开发期缺资源直接崩局
+func _play_bgm() -> void:
+	# 战斗背景音乐 = 所在剧情章节的音乐（与剧情场景无缝延续），由全局 AudioManager 播放；
+	# 非故事模式（直接战斗调试）不播放专属音乐。
+	if not StoryState.is_story_active():
+		return
+	AudioManager.play_story_bgm(str(StoryState.get_current_node().get("id", "")))
 
 func _make_audio_player(stream: AudioStream) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()

@@ -1,0 +1,18 @@
+{
+  "id": "last_stand_charge",
+  "display_name": "背水冲锋",
+  "cost": 0,
+  "rarity": "rare",
+  "type": "attack",
+  "damage": 6,
+  "hits": 1,
+  "low_hp_damage_bonus": 12,
+  "low_hp_threshold_base": 30,
+  "low_hp_threshold_every": 5,
+  "low_hp_threshold_amount": 5,
+  "description": "残血时（≤30%）孤注一掷：18 伤，回 1 能量。\n腐化越深，背水线越宽（最高 40%）。",
+  "tags": ["血誓", "近战"],
+  "effects": [
+    { "type": "low_hp_reward", "threshold_base": 30, "threshold_every": 5, "threshold_amount": 5, "energy": 1 }
+  ]
+}

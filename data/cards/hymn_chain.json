@@ -1,0 +1,17 @@
+{
+  "id": "hymn_chain",
+  "display_name": "圣歌连锁",
+  "cost": 1,
+  "rarity": "common",
+  "type": "skill",
+  "damage": 0,
+  "hits": 1,
+  "block": 0,
+  "description": "抽 1 张牌，获得 1 点信仰和 1 点力量，为后续圣歌连击蓄力。",
+  "tags": ["圣歌", "祷言"],
+  "effects": [
+    { "type": "draw", "amount": 1 },
+    { "type": "gain_faith", "amount": 1 },
+    { "type": "gain_strength", "amount": 1 }
+  ]
+}

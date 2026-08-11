@@ -1,0 +1,17 @@
+{
+  "id": "iron_mask_warden",
+  "display_name": "铁面执刑官",
+  "max_hp": 130,
+  "base_damage": 9,
+  "description": "戴着无表情铁面的执法队长，以处决维护秩序。",
+  "intents": [
+    { "type": "charge", "amount": 30, "label": "处决标记" },
+    { "type": "attack", "amount": 30, "label": "处决重击" },
+    { "type": "armor_break", "amount": 10, "label": "破防处决" },
+    { "type": "attack", "amount": 11, "label": "制式突刺" },
+    { "type": "block", "amount": 18, "label": "执法盾墙" },
+    { "type": "weak_attack", "amount": 9, "weak": 2, "label": "威慑压制" },
+    { "type": "armor_break", "amount": 12, "label": "破防处决" },
+    { "type": "attack", "amount": 14, "label": "双重处决" }
+  ]
+}

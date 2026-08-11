@@ -1,0 +1,15 @@
+{
+  "id": "faith_insight",
+  "display_name": "信仰洞察",
+  "cost": 1,
+  "rarity": "common",
+  "type": "attack",
+  "damage": 4,
+  "hits": 1,
+  "block": 0,
+  "description": "造成 4 点伤害；若目标带虚弱，抽 1 张牌并获得 1 点力量。",
+  "tags": ["圣歌", "祷言"],
+  "effects": [
+    { "type": "target_status_reward", "status": "weak", "draw": 1, "gain_strength": 1 }
+  ]
+}

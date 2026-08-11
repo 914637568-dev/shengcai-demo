@@ -1,0 +1,15 @@
+{
+  "id": "corrupt_tentacle",
+  "display_name": "腐化触须",
+  "cost": 1,
+  "rarity": "common",
+  "type": "attack",
+  "damage": 4,
+  "hits": 2,
+  "block": 0,
+  "description": "连续攻击两次，每次造成 4 点伤害，并施加 1 次虚弱。",
+  "tags": ["腐化", "近战"],
+  "effects": [
+    { "type": "apply_weak", "amount": 1 }
+  ]
+}

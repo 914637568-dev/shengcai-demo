@@ -19,6 +19,9 @@ var intent_index: int = 0
 var strength: int = 0
 ## M4：信仰。玩家特殊资源（敌人不使用），用于奇迹机制与信仰系卡牌加成
 var faith: int = 0
+## M7：腐化。整局概念（不是战斗内叠加资源）：由 RunState 在开局时写入固定值，
+## 腐化卡按该固定值缩放伤害（如「深渊凝视」8 + 1×腐化）
+var corruption: int = 0
 ## M4：中毒 / 燃烧。回合开始结算伤害后递减；层数叠加不清零
 var poison: int = 0
 var burn: int = 0
@@ -28,6 +31,16 @@ var burn: int = 0
 ## 次数制让玩家可以"对着敌人下回合意图精准上状态"，直接参与决策
 var weak: int = 0
 var vulnerable: int = 0
+## 本回合临时吸血百分比（0-100）：由「血契献祭」等卡提供，
+## 玩家本回合打出的所有伤害牌按此比例吸血；新回合开始清零
+var temp_lifesteal: int = 0
+## M9：撕裂。玩家专属风险资源：每层使自身受到的伤害 +1，上限 MAX_WOUND（10）。
+## 由高数值牌/自伤卡叠加，回复与转化卡清空变现（裂伤逆转/伤口缝合）
+var wound: int = 0
+## M9：狂战。下次治疗效果翻倍并消耗（血誓契约等卡提供）
+var berserk: int = 0
+
+const MAX_WOUND := 10
 
 func _init(
 	p_display_name: String,
@@ -53,12 +66,14 @@ func advance_intent() -> void:
 
 ## 受到伤害：先吃格挡，再扣生命；返回实际造成 HP 损失的数值
 func take_damage(amount: int) -> int:
-	var absorbed := mini(block, amount)
+	# M9：撕裂放大自身受到的所有伤害（格挡先吸收，再扣生命）
+	var total := amount + wound
+	var absorbed := mini(block, total)
 	block -= absorbed
-	hp = maxi(0, hp - (amount - absorbed))
+	hp = maxi(0, hp - (total - absorbed))
 	hp_changed.emit(self)
 	block_changed.emit(self)
-	return amount - absorbed
+	return total - absorbed
 
 func gain_block(amount: int) -> void:
 	block += amount
@@ -106,4 +121,26 @@ func add_status(status_name: String, duration: int) -> void:
 		_:
 			push_warning("未知状态：%s" % status_name)
 			return
+	status_changed.emit(self)
+
+## M9：叠加撕裂，上限 10 层
+func add_wound(amount: int) -> void:
+	wound = mini(MAX_WOUND, wound + amount)
+	status_changed.emit(self)
+
+## M9：清空撕裂（转化卡用），返回清空的层数
+func clear_wound() -> int:
+	var cleared := wound
+	wound = 0
+	status_changed.emit(self)
+	return cleared
+
+## M9：叠加狂战
+func add_berserk(amount: int) -> void:
+	berserk += amount
+	status_changed.emit(self)
+
+## M9：消耗狂战（回复翻倍触发后清零）
+func consume_berserk() -> void:
+	berserk = 0
 	status_changed.emit(self)

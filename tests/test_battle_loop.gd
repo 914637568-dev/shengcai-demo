@@ -20,6 +20,8 @@ func _initialize() -> void:
 	_test_defeat()
 	_test_multi_hit_and_draw()
 	_test_heal_and_self_damage()
+	_test_heal_per_faith()
+	_test_temp_lifesteal()
 	_test_exhaust()
 	_test_enemy_intents()
 	_test_strength_and_faith()
@@ -34,6 +36,8 @@ func _initialize() -> void:
 	_test_annihilate_double_damage()
 	_test_weak_attack_weakens_player()
 	_test_boss_enemy_data()
+	_test_corruption_fixed_and_rewards()
+	_test_multi_enemy_victory()
 	if _failures == 0:
 		print("== 全部测试通过 ==")
 		quit(0)
@@ -177,10 +181,10 @@ func _test_multi_hit_and_draw() -> void:
 	_expect(scan_idx >= 0, "念力感应上手")
 	_expect(ctrl.play_card(scan_idx), "打出念力感应（0 费抽 3）")
 	_expect(ctrl.deck.hand.size() == 5, "抽牌堆只剩 1 张时实际只补 1 张")
-	var fang_idx := _find_card_index(ctrl, 6, 0)
+	var fang_idx := _find_card_index(ctrl, 5, 0)
 	_expect(fang_idx >= 0, "链齿狂斩被抽上手")
-	_expect(ctrl.play_card(fang_idx), "打出链齿狂斩（6×2）")
-	_expect(enemy.hp == 8, "敌人 20 → 8（两段各 6 点伤害）")
+	_expect(ctrl.play_card(fang_idx), "打出链齿狂斩（5×2）")
+	_expect(enemy.hp == 10, "敌人 20 → 10（两段各 5 点伤害）")
 
 func _test_heal_and_self_damage() -> void:
 	print("-- 回血与自伤效果")
@@ -188,20 +192,55 @@ func _test_heal_and_self_damage() -> void:
 	var enemy := Combatant.new("虚潮信徒", 20, 6)
 	var cards: Array[CardData] = []
 	for card_id in [
-		"volley_shot", "field_first_aid", "plasma_shot",
+		"volley_shot", "field_first_aid", "chaos_blade",
 		"volley_shot", "volley_shot", "volley_shot",
 	]:
 		cards.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
 	var ctrl := BattleController.new(player, [enemy], cards, false)
-	var plasma_idx := _find_card_index(ctrl, 18, 0)
-	_expect(plasma_idx >= 0, "等离子射击上手")
-	_expect(ctrl.play_card(plasma_idx), "打出等离子射击（2 费）")
-	_expect(enemy.hp == 2, "敌人 20 → 2")
-	_expect(player.hp == 77, "玩家 80 → 77（自伤 3 点）")
+	var plasma_idx := _find_card_index(ctrl, 16, 0)
+	_expect(plasma_idx >= 0, "混沌之刃上手")
+	_expect(ctrl.play_card(plasma_idx), "打出混沌之刃（2 费）")
+	_expect(enemy.hp == 4, "敌人 20 → 4")
+	_expect(player.hp == 76, "玩家 80 → 76（自伤 4 点）")
 	var heal_idx := _find_card_index(ctrl, 0, 0)
 	_expect(heal_idx >= 0, "战场急救上手")
 	_expect(ctrl.play_card(heal_idx), "打出战场急救（1 费）")
 	_expect(player.hp == 80, "恢复 8 点生命，回到上限")
+
+func _test_heal_per_faith() -> void:
+	print("-- 信仰回血：圣愈之光按信仰值回复（不消耗信仰）")
+	var player := Combatant.new("调查官", 80)
+	var enemy := Combatant.new("虚潮信徒", 20, 6)
+	var cards: Array[CardData] = []
+	for card_id in ["holy_light_heal", "volley_shot"]:
+		cards.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
+	var ctrl := BattleController.new(player, [enemy], cards, false)
+	player.hp = 60
+	player.faith = 5
+	var heal_idx := _find_card_by_id(ctrl, "holy_light_heal")
+	_expect(heal_idx >= 0, "圣愈之光上手")
+	_expect(ctrl.play_card(heal_idx), "打出圣愈之光（1 费）")
+	_expect(player.hp == 70, "60 + 2×5 信仰 = 70（实际 %d）" % player.hp)
+	_expect(player.faith == 5, "信仰未被消耗")
+
+func _test_temp_lifesteal() -> void:
+	print("-- 血契献祭：本回合伤害牌吸血 30%")
+	var player := Combatant.new("调查官", 80)
+	var enemy := Combatant.new("虚潮信徒", 50, 6)
+	var cards: Array[CardData] = []
+	for card_id in ["blood_offering", "volley_shot", "volley_shot", "volley_shot", "volley_shot"]:
+		cards.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
+	var ctrl := BattleController.new(player, [enemy], cards, false)
+	player.hp = 70
+	var offering_idx := _find_card_by_id(ctrl, "blood_offering")
+	_expect(ctrl.play_card(offering_idx), "打出血契献祭（0 费）")
+	_expect(player.hp == 67, "自伤 3 点（70 → 67）")
+	_expect(player.temp_lifesteal == 30, "获得 30% 本回合吸血")
+	var attack_idx := _find_card_by_id(ctrl, "volley_shot")
+	var before := player.hp
+	ctrl.play_card(attack_idx)
+	_expect(enemy.hp == 42, "爆矢枪 8 伤（50 → 42）")
+	_expect(player.hp == before + 2, "8 伤吸血 2 点（%d → %d）" % [before, player.hp])
 
 func _test_exhaust() -> void:
 	print("-- 消耗卡去向")
@@ -329,28 +368,28 @@ func _test_faith_bulwark() -> void:
 func _test_poison_and_burn() -> void:
 	print("-- 中毒/燃烧：回合开始结算、持续递减、状态伤害致死")
 	var player := Combatant.new("调查官", 80)
-	var enemy := Combatant.new("虚潮信徒", 20, 6)
+	var enemy := Combatant.new("虚潮信徒", 15, 6)
 	var cards: Array[CardData] = []
 	# 恰好 5 张：第二轮洗回后毒气弹必然上手
 	for card_id in ["gas_grenade", "dragon_breath", "volley_shot", "volley_shot", "volley_shot"]:
 		cards.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
 	var ctrl := BattleController.new(player, [enemy], cards, false)
 
-	var breath_idx := _find_card_index(ctrl, 5, 0)
+	var breath_idx := _find_card_index(ctrl, 4, 0)
 	_expect(breath_idx >= 0, "龙息火焰上手")
 	_expect(ctrl.play_card(breath_idx), "打出龙息火焰（2 费）")
-	_expect(enemy.hp == 15, "敌人 20 → 15")
+	_expect(enemy.hp == 11, "敌人 15 → 11")
 	_expect(enemy.burn == 3, "燃烧 3 回合")
 
 	ctrl.end_player_turn()
-	_expect(enemy.hp == 11, "敌人回合开始燃烧结算：15 → 11")
+	_expect(enemy.hp == 7, "敌人回合开始燃烧结算：11 → 7")
 	_expect(enemy.burn == 2, "燃烧剩余 2 回合")
 	_expect(player.hp == 74, "敌人随后攻击 6，玩家 80 → 74")
 
-	var grenade_idx := _find_card_index(ctrl, 4, 0)
+	var grenade_idx := _find_card_by_id(ctrl, "gas_grenade")
 	_expect(grenade_idx >= 0, "第 2 回合毒气弹上手")
 	_expect(ctrl.play_card(grenade_idx), "打出毒气弹（2 费）")
-	_expect(enemy.hp == 7 and enemy.poison == 3, "敌人 11 → 7，中毒 3 回合")
+	_expect(enemy.hp == 3 and enemy.poison == 3, "敌人 7 → 3，中毒 3 回合")
 
 	ctrl.end_player_turn()
 	_expect(enemy.is_dead(), "中毒 3 + 燃烧 4 = 7 伤害击杀敌人")
@@ -426,7 +465,7 @@ func _test_weak_reduces_enemy_attack() -> void:
 	var ctrl := BattleController.new(player, [enemy], cards, false)
 
 	_expect(ctrl.play_card(0), "打出威吓射击（1 费）")
-	_expect(enemy.hp == 57, "威吓射击造成 3 点伤害，60 → 57")
+	_expect(enemy.hp == 56, "威吓射击造成 4 点伤害，60 → 56")
 	_expect(enemy.weak == 2, "虚弱 2 次")
 
 	ctrl.end_player_turn()
@@ -516,3 +555,117 @@ func _test_boss_enemy_data() -> void:
 	_expect(str(boss.intents[1].get("type", "")) == "charge", "第 2 步为蓄力")
 	_expect(str(boss.intents[4].get("type", "")) == "vulnerable_attack", "第 5 步为易伤攻击")
 	_expect(str(boss.intents[7].get("type", "")) == "weak_attack", "第 8 步为虚弱攻击")
+
+## M7/M8：整局腐化固定值缩放 / 吸血 / 能量上限 / 目标状态条件奖励
+func _test_corruption_fixed_and_rewards() -> void:
+	print("-- 腐化固定值 / 吸血 / 能量上限 / 条件奖励")
+	# A：腐化是整局固定值——开局写入 10，深渊凝视 10 + 1×10 = 20，战斗中不变化
+	var player_a := Combatant.new("调查官", 80)
+	player_a.corruption = 10
+	var enemy_a := Combatant.new("虚潮信徒", 200, 0)
+	var deck_a: Array[CardData] = []
+	for card_id in [
+		"volley_shot", "volley_shot", "volley_shot",
+		"volley_shot", "volley_shot", "abyssal_gaze",
+	]:
+		deck_a.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
+	var ctrl_a := BattleController.new(player_a, [enemy_a], deck_a, false)
+	var gaze_a := _find_card_by_id(ctrl_a, "abyssal_gaze")
+	_expect(gaze_a >= 0, "起手有深渊凝视")
+	_expect(ctrl_a.play_card(gaze_a), "打出深渊凝视（2 费）")
+	_expect(enemy_a.hp == 180, "固定腐化 10：深渊凝视 10 + 1×10 = 20 伤害，200 → 180")
+	_expect(player_a.corruption == 10, "战斗内腐化不变化（整局固定）")
+	# B：吸血——先扣血再打嗜血狂袭（7×2=14 伤，吸血 50% 回 7）
+	var player_b := Combatant.new("调查官", 80)
+	player_b.take_damage(20)
+	var enemy_b := Combatant.new("虚潮信徒", 200, 0)
+	var deck_b: Array[CardData] = []
+	for card_id in [
+		"volley_shot", "volley_shot", "volley_shot",
+		"volley_shot", "volley_shot", "vampiric_strike",
+	]:
+		deck_b.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
+	var ctrl_b := BattleController.new(player_b, [enemy_b], deck_b, false)
+	var vamp_b := _find_card_by_id(ctrl_b, "vampiric_strike")
+	_expect(vamp_b >= 0 and ctrl_b.play_card(vamp_b), "打出嗜血狂袭（2 费）")
+	_expect(enemy_b.hp == 186, "嗜血狂袭 7×2 = 14 伤害，200 → 186")
+	_expect(player_b.hp == 67, "吸血回复 7 点（60 → 67）")
+	# C：能量上限——圣灵灌注后 max_energy 3 → 4，并立即回 1 能量
+	var player_c := Combatant.new("调查官", 80)
+	var enemy_c := Combatant.new("虚潮信徒", 200, 0)
+	var deck_c: Array[CardData] = []
+	for card_id in [
+		"volley_shot", "volley_shot", "volley_shot",
+		"volley_shot", "volley_shot", "holy_infusion",
+	]:
+		deck_c.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
+	var ctrl_c := BattleController.new(player_c, [enemy_c], deck_c, false)
+	var infusion_c := _find_card_by_id(ctrl_c, "holy_infusion")
+	_expect(infusion_c >= 0 and ctrl_c.play_card(infusion_c), "打出圣灵灌注（2 费）")
+	_expect(ctrl_c.max_energy == 4, "能量上限 3 → 4")
+	_expect(ctrl_c.energy == 2, "圣灵灌注立即回 1 能量（3-2+1=2）")
+	# D：易伤条件回能——破甲钉刺(易伤) → 圣裁追击(回能)
+	var player_d := Combatant.new("调查官", 80)
+	var enemy_d := Combatant.new("虚潮信徒", 200, 0)
+	var deck_d: Array[CardData] = []
+	for card_id in [
+		"volley_shot", "volley_shot", "volley_shot", "volley_shot",
+		"armor_piercing_sting", "judgement_chase",
+	]:
+		deck_d.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
+	var ctrl_d := BattleController.new(player_d, [enemy_d], deck_d, false)
+	var sting_d := _find_card_by_id(ctrl_d, "armor_piercing_sting")
+	var chase_d := _find_card_by_id(ctrl_d, "judgement_chase")
+	_expect(sting_d >= 0 and chase_d >= 0, "起手有破甲钉刺与圣裁追击")
+	_expect(ctrl_d.play_card(sting_d), "打出破甲钉刺（1 费，易伤 2）")
+	_expect(enemy_d.vulnerable == 2, "目标带 2 次易伤")
+	_expect(ctrl_d.play_card(chase_d), "打出圣裁追击（1 费）")
+	_expect(ctrl_d.energy == 2, "圣裁追击对易伤目标回 1 能量（3-1-1+1=2）")
+	# E：虚弱条件奖励——威吓射击(虚弱) → 信仰洞察(抽 1 + 力量 1)
+	var player_e := Combatant.new("调查官", 80)
+	var enemy_e := Combatant.new("虚潮信徒", 200, 0)
+	var deck_e: Array[CardData] = []
+	for card_id in [
+		"volley_shot", "volley_shot", "volley_shot", "volley_shot",
+		"intimidating_shot", "faith_insight",
+	]:
+		deck_e.append(CardLoader.load_from_file("res://data/cards/%s.json" % card_id))
+	var ctrl_e := BattleController.new(player_e, [enemy_e], deck_e, false)
+	var ints_e := _find_card_by_id(ctrl_e, "intimidating_shot")
+	var insight_e := _find_card_by_id(ctrl_e, "faith_insight")
+	_expect(ints_e >= 0 and insight_e >= 0, "起手有威吓射击与信仰洞察")
+	_expect(ctrl_e.play_card(ints_e), "打出威吓射击（1 费，虚弱 2）")
+	_expect(enemy_e.weak == 2, "目标带 2 次虚弱")
+	var hand_before := ctrl_e.deck.hand.size()
+	_expect(ctrl_e.play_card(insight_e), "打出信仰洞察（1 费）")
+	_expect(player_e.strength == 1, "信仰洞察对虚弱目标力量 +1")
+	_expect(ctrl_e.deck.hand.size() == hand_before, "信仰洞察抽 1 张牌补回打出位")
+	_expect(ctrl_e.deck.draw_pile.is_empty(), "信仰洞察确实从牌堆抽走了最后 1 张")
+
+## 多敌人战斗：必须全部阵亡才触发胜利；单只阵亡不提前结束
+func _test_multi_enemy_victory() -> void:
+	print("-- 多敌人战斗胜利判定")
+	var player := Combatant.new("调查官", 80)
+	var enemy1 := Combatant.new("虚潮信徒甲", 20, 6)
+	var enemy2 := Combatant.new("虚潮信徒乙", 20, 6)
+	var deck_cards: Array[CardData] = [
+		CardLoader.load_from_file("res://data/cards/volley_shot.json"),
+	]
+	var controller := BattleController.new(player, [enemy1, enemy2], deck_cards, false)
+	# lambda 修改捕获的局部变量不生效：用引用容器（数组）计数
+	var victory_counts := [0]
+	controller.battle_finished.connect(func(victory: bool) -> void:
+		if victory:
+			victory_counts[0] += 1
+	)
+	_expect(controller.state == controller.State.PLAYER_TURN, "开局为玩家回合")
+	# 打死第一只：不应触发胜利，战斗继续
+	enemy1.take_damage(999)
+	controller._check_victory()
+	_expect(victory_counts[0] == 0, "仅一只阵亡不触发胜利")
+	_expect(controller.state == controller.State.PLAYER_TURN, "单只阵亡后战斗继续")
+	# 打死第二只：触发且只触发一次胜利
+	enemy2.take_damage(999)
+	controller._check_victory()
+	_expect(victory_counts[0] == 1, "全部阵亡触发一次胜利")
+	_expect(controller.state == controller.State.VICTORY, "战斗进入胜利状态")

@@ -1,0 +1,13 @@
+{
+  "id": "vampiric_strike",
+  "display_name": "嗜血狂袭",
+  "cost": 2,
+  "rarity": "rare",
+  "type": "attack",
+  "damage": 7,
+  "hits": 2,
+  "block": 0,
+  "lifesteal_percent": 50,
+  "description": "连续斩击两次，每次 7 点伤害；吸血 50%（回复总伤害一半的生命）。",
+  "tags": ["腐化", "近战"]
+}

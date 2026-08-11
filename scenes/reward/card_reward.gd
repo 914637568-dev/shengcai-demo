@@ -1,0 +1,202 @@
+extends Control
+## 卡牌奖励场景（组合包版）：每事件展示 3 组两两组合，选 1 组（2 张卡）一起入组。
+## 完成后推进到 StoryState.pending_next_node 指向的下一节点（战斗/事件/结局）。
+
+const RewardGenerator := preload("res://scripts/rewards/reward_generator.gd")
+
+@onready var title_label: Label = %TitleLabel
+@onready var deck_size_label: Label = %DeckSizeLabel
+@onready var cards_box: HBoxContainer = %CardsBox
+@onready var skip_button: Button = %SkipButton
+@onready var gift_overlay: Control = %GiftOverlay
+@onready var gift_text_label: Label = %GiftTextLabel
+
+var _offer: Array[Dictionary] = []
+var _selected_combo: Dictionary = {}
+
+func _ready() -> void:
+	title_label.text = "获得卡牌"
+	_offer = RewardGenerator.generate_offer(
+		RunState.selected_deck_id, RunState.current_deck, RunState.shown_combo_ids
+	)
+	if _offer.is_empty():
+		# 候选池异常（配置缺失等）：不阻塞剧情，直接继续
+		push_warning("卡牌奖励候选为空，跳过本次奖励")
+		_advance()
+		return
+	# 展示过的组合记录在案：已出现的组合后续可再次出现
+	for combo in _offer:
+		RunState.mark_combo_shown(str(combo.get("id", "")))
+	_build_combos()
+	_update_deck_size()
+
+func _update_deck_size() -> void:
+	deck_size_label.text = "牌组 %d 张" % RunState.current_deck.size()
+
+func _build_combos() -> void:
+	for combo in _offer:
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(250, 200)
+		button.text = _combo_text(combo)
+		button.pressed.connect(_on_combo_pressed.bind(combo))
+		cards_box.add_child(button)
+
+## 组合按钮文本：两张卡名 + 提示
+func _combo_text(combo: Dictionary) -> String:
+	var names := PackedStringArray()
+	for cid in combo.get("cards", []):
+		names.append(_card_summary(str(cid)))
+	var lines := PackedStringArray()
+	lines.append(" + ".join(names))
+	lines.append("")
+	lines.append("选择这组搭配卡")
+	return "\n".join(lines)
+
+func _card_summary(card_id: String) -> String:
+	var card := CardDB.get_card(card_id)
+	return card.display_name if card != null else card_id
+
+func _on_combo_pressed(combo: Dictionary) -> void:
+	_selected_combo = combo
+	var lines := PackedStringArray()
+	lines.append("你选择了这组搭配卡：")
+	for cid in combo.get("cards", []):
+		lines.append("")
+		lines.append(_card_text(str(cid)))
+	gift_text_label.text = "\n".join(lines)
+	gift_overlay.visible = true
+
+func _on_confirm_pressed() -> void:
+	var added: Array[String] = []
+	for cid in _selected_combo.get("cards", []):
+		added.append(str(cid))
+	RunState.add_cards_to_deck(added)
+	_advance()
+
+func _on_skip_pressed() -> void:
+	_advance()
+
+## 推进剧情：战斗节点先 prepare_battle 再切战斗场景，其余切回故事场景
+func _advance() -> void:
+	var next_id: String = StoryState.take_pending_next()
+	if next_id.is_empty() or not StoryState.go_to(next_id):
+		StoryState.finish_story()
+		get_tree().change_scene_to_file("res://scenes/main_menu/main_menu.tscn")
+		return
+	var target: Dictionary = StoryState.get_current_node()
+	match str(target.get("type", "")):
+		"battle":
+			StoryState.prepare_battle(target)
+			get_tree().change_scene_to_file("res://scenes/battle/battle.tscn")
+		_:
+			get_tree().change_scene_to_file("res://scenes/encounter/story_event.tscn")
+
+## 卡面文本：卡名 + 费用 + 伤害/格挡 + 效果，与战斗手牌按钮一致
+func _card_text(card_id: String) -> String:
+	var card := CardDB.get_card(card_id)
+	if card == null:
+		return card_id
+	var lines := PackedStringArray()
+	lines.append(card.display_name)
+	lines.append("%d 费" % card.cost)
+	if card.damage > 0 and card.block > 0:
+		lines.append(_damage_line(card) + " · " + _block_line(card))
+	elif card.damage > 0:
+		lines.append(_damage_line(card))
+	elif card.block > 0:
+		lines.append(_block_line(card))
+	if card.hp_cost_percent > 0:
+		lines.append("血誓：割舍 %d%% 生命" % card.hp_cost_percent)
+	if card.low_hp_damage_bonus > 0:
+		lines.append("背水：生命低时 +%d 伤" % card.low_hp_damage_bonus)
+	for effect in card.effects:
+		var effect_text := _effect_text(effect)
+		if not effect_text.is_empty():
+			lines.append(effect_text)
+	return "\n".join(lines)
+
+func _damage_line(card: CardData) -> String:
+	var base := "%d 伤害" % card.damage
+	if card.hits > 1:
+		base = "%d×%d 伤害" % [card.damage, card.hits]
+	if card.damage_per_faith > 0:
+		base += " + %d×信仰" % card.damage_per_faith
+	if card.damage_per_corruption > 0:
+		base += " + %d×腐化" % card.damage_per_corruption
+	if card.double_damage_vs_vulnerable:
+		base += "（易伤翻倍）"
+	if card.lifesteal_percent > 0:
+		base += "（吸血%d%%）" % card.lifesteal_percent
+	return base
+
+func _block_line(card: CardData) -> String:
+	if card.block_per_faith > 0:
+		return "%d + %d×信仰 格挡" % [card.block, card.block_per_faith]
+	return "%d 格挡" % card.block
+
+func _effect_text(effect: Dictionary) -> String:
+	var effect_type := str(effect.get("type", ""))
+	var amount := int(effect.get("amount", 0))
+	match effect_type:
+		"draw":
+			return "抽 %d 张" % amount
+		"self_damage":
+			return "自伤 %d" % amount
+		"heal":
+			return "回血 %d" % amount
+		"heal_per_faith":
+			return "回复 %d×信仰 生命" % amount
+		"gain_strength":
+			return "力量 +%d" % amount
+		"gain_faith":
+			return "信仰 +%d" % amount
+		"temp_lifesteal":
+			return "本回合伤害牌吸血 %d%%" % amount
+		"energy_cap_up":
+			return "能量上限 +%d" % amount
+		"apply_poison":
+			return "中毒 %d 回合" % amount
+		"apply_burn":
+			return "燃烧 %d 回合" % amount
+		"faith_to_block":
+			return "信仰→格挡 1:%d" % amount
+		"apply_weak":
+			return "虚弱 %d 次" % amount
+		"apply_vulnerable":
+			return "易伤 %d 次" % amount
+		"target_status_reward":
+			var status_name := "状态"
+			match str(effect.get("status", "")):
+				"vulnerable":
+					status_name = "易伤"
+				"weak":
+					status_name = "虚弱"
+				"poison":
+					status_name = "中毒"
+				"burn":
+					status_name = "燃烧"
+			var parts: Array[String] = []
+			if int(effect.get("energy", 0)) > 0:
+				parts.append("回能 %d" % int(effect.get("energy", 0)))
+			if int(effect.get("bonus_damage", 0)) > 0:
+				parts.append("额外 %d 伤" % int(effect.get("bonus_damage", 0)))
+			if parts.is_empty():
+				return "目标带%s时触发奖励" % status_name
+			return "目标带%s：%s" % [status_name, " + ".join(parts)]
+		"gain_temp_energy":
+			return "灵力溢散 %d" % amount
+		"gain_berserk":
+			return "狂战：下次回复翻倍"
+		"gain_wound":
+			return "撕裂 +%d" % amount
+		"wound_to_strength":
+			return "撕裂→力量 1:%d" % int(effect.get("rate", 1))
+		"wound_to_block_heal":
+			return "撕裂→格挡+回血 1:%d" % int(effect.get("block_rate", 1))
+		"full_hp_bonus":
+			return "满血：力量+%d、灵力溢散%d" % [int(effect.get("strength", 0)), int(effect.get("temp_energy", 0))]
+		"low_hp_reward":
+			return "背水：回能 %d" % int(effect.get("energy", 0))
+		"berserk_empower":
+			return "狂战时每段+%d" % int(effect.get("per_hit", 0))
+	return ""

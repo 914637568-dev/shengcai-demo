@@ -1,0 +1,15 @@
+{
+  "id": "holy_emblem",
+  "display_name": "圣徽护佑",
+  "cost": 1,
+  "rarity": "common",
+  "type": "defense",
+  "damage": 0,
+  "hits": 1,
+  "block": 6,
+  "description": "获得 6 点格挡，并获得 2 点信仰。",
+  "tags": ["圣歌", "防御"],
+  "effects": [
+    { "type": "gain_faith", "amount": 2 }
+  ]
+}

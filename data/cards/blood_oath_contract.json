@@ -1,0 +1,16 @@
+{
+  "id": "blood_oath_contract",
+  "display_name": "血誓契约",
+  "cost": 0,
+  "rarity": "legendary",
+  "type": "skill",
+  "hp_cost_percent": 30,
+  "hp_cost_percent_every": 5,
+  "hp_cost_percent_amount": 5,
+  "description": "割舍 30% 生命，换 4 力量与狂战。\n腐化越深，代价越轻（最低 20%）。",
+  "tags": ["腐化", "血誓"],
+  "effects": [
+    { "type": "gain_strength", "amount": 4 },
+    { "type": "gain_berserk", "amount": 1 }
+  ]
+}

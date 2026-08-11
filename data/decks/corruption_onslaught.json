@@ -1,0 +1,17 @@
+{
+  "id": "corruption_onslaught",
+  "display_name": "基础卡组",
+  "description": "通用的 10 张基础卡组：攻击、防御、过牌、状态齐全；纯净/腐化倾向在后续奖励中体现。",
+  "cards": [
+    "volley_shot",
+    "laser_pistol",
+    "faith_blade",
+    "defensive_shot",
+    "faith_shield",
+    "tactical_dodge",
+    "mind_scan",
+    "litany_whisper",
+    "battle_roar",
+    "intimidating_shot"
+  ]
+}

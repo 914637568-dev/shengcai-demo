@@ -4,9 +4,9 @@
   "cost": 1,
   "rarity": "starter",
   "type": "attack",
-  "damage": 5,
-  "hits": 1,
+  "damage": 4,
+  "hits": 2,
   "block": 0,
-  "description": "造成 5 点伤害。",
+  "description": "连续射击两次，每次造成 4 点伤害。",
   "tags": ["远程", "激光"]
 }

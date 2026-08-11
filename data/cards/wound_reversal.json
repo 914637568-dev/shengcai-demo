@@ -1,0 +1,12 @@
+{
+  "id": "wound_reversal",
+  "display_name": "裂伤逆转",
+  "cost": 1,
+  "rarity": "rare",
+  "type": "skill",
+  "description": "伤口化作力量：每层撕裂变 1 力量。\n腐化越深，化得越多。",
+  "tags": ["血誓", "腐化"],
+  "effects": [
+    { "type": "wound_to_strength", "rate": 1, "bonus_every": 5, "bonus_amount": 1 }
+  ]
+}

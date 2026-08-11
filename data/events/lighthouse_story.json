@@ -1,0 +1,121 @@
+{
+  "id": "lighthouse_story",
+  "title": "静默灯塔",
+  "start_node": "n0_briefing",
+  "nodes": [
+    {
+      "id": "n0_briefing",
+      "type": "event",
+      "title": "开场简报",
+      "text": "圣裁局转来一段来自边境星环港「静默灯塔」的求救信号：\n\n「舵手室在唱歌，我们排队去修引擎。」\n\n信号末尾压着半个旧圣裁局暗记。指令只有一句：找到暗记的来源，把结果带回来。别多管闲事。",
+      "choices": [
+        { "label": "接受任务，启程", "next": "n1_harbor" }
+      ]
+    },
+    {
+      "id": "n1_harbor",
+      "type": "event",
+      "title": "静默的港务局",
+      "text": "停靠区没有尸体，只有七双朝不同方向迈出又折返的脚印。日志终端上最后一条记录：\n\n「他们说要修引擎。他们唱的是引擎的歌。」",
+      "choices": [
+        {
+          "label": "A. 查阅港务日志",
+          "next": "n2_requiem",
+          "outcome": { "intel": 15, "reveal_intent": true }
+        },
+        {
+          "label": "B. 直接清空停靠区",
+          "next": "n2_requiem",
+          "outcome": { "opening_block": 8 }
+        }
+      ]
+    },
+    {
+      "id": "n2_requiem",
+      "type": "battle",
+      "title": "船员的安魂曲",
+      "enemies": [
+        { "id": "void_cultist", "count": 2 }
+      ],
+      "next": "n3_survivor"
+    },
+    {
+      "id": "n3_survivor",
+      "type": "event",
+      "title": "货舱里的幸存者",
+      "text": "货舱深处，一个女孩蜷在冷冻柜里，皮肤苍白，手腕有虚潮标记的旧疤。她说她叫薇拉，说船员们「听到舵手室在唱歌，就排队去修引擎了」。她请求你带她走。",
+      "choices": [
+        {
+          "label": "A. 带她走",
+          "next": "n4_threshold",
+          "outcome": { "flags": ["vila_trust"] }
+        },
+        {
+          "label": "B. 先搜货物再决定",
+          "next": "n4_threshold",
+          "outcome": { "evidence": 2, "corruption_delta": 3, "flags": ["vila_hates"] }
+        }
+      ]
+    },
+    {
+      "id": "n4_threshold",
+      "type": "battle",
+      "title": "舵手室门前",
+      "enemies": [
+        { "id": "poison_blade_hunter", "count": 1 },
+        { "id": "void_cultist", "count": 1 }
+      ],
+      "next": "n5_choir"
+    },
+    {
+      "id": "n5_choir",
+      "type": "event",
+      "title": "舵手室的歌",
+      "text": "舵手室里，船员的「尸体」整齐站在操控台前合唱——不是邪教，是某种共生仪式。你明白了：信号不是求救，是邀请。控制台上放着一枚旧圣裁局徽章。",
+      "choices": [
+        {
+          "label": "A. 打断合唱",
+          "next": "n6_final",
+          "outcome": { "evidence": 3 }
+        },
+        {
+          "label": "B. 让合唱完成",
+          "next": "n6_final",
+          "outcome": { "corruption_delta": 5, "flags": ["choir_let_continue", "boss_buff"] }
+        }
+      ]
+    },
+    {
+      "id": "n6_final",
+      "type": "battle",
+      "title": "决战：舵手室",
+      "enemies": [
+        { "id": "void_tide_bishop", "count": 1 }
+      ],
+      "next": "n7_ending"
+    },
+    {
+      "id": "n7_ending",
+      "type": "ending",
+      "title": "结局",
+      "variants": [
+        {
+          "title": "静默",
+          "evidence_min": 5,
+          "corruption_max": 20,
+          "text": "你带回了真相，但报告里只写「引擎故障」。圣裁局满意地归档，星环港重新开放。\n\n深夜，你反复检查自己的喉咙——你确定，那晚你听到的歌，现在还在你耳边。"
+        },
+        {
+          "title": "合唱继续",
+          "corruption_min": 8,
+          "text": "你站在镜子前，嘴里哼着舵手室的歌。没有证据需要带回去，因为你已经听懂了那个邀请——\n\n你就是信号。"
+        },
+        {
+          "title": "两种报告",
+          "default": true,
+          "text": "你写了两份报告：一份交给圣裁局，写「引擎故障」；一份留给自己，写满真相。\n\n署名是同一个名字，但第二份的字迹，不太像你自己的。"
+        }
+      ]
+    }
+  ]
+}

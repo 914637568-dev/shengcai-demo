@@ -1,0 +1,27 @@
+{
+  "max_duplicates": 3,
+  "combos": [
+    { "id": "c01_holy_prayer", "cards": ["devout_prayer", "hymn_echo"], "theme": "pure" },
+    { "id": "c02_holy_infusion", "cards": ["holy_infusion", "faith_bulwark"], "theme": "pure" },
+    { "id": "c03_holy_inferno", "cards": ["holy_inferno", "radiant_verdict"], "theme": "pure" },
+    { "id": "c04_holy_emblem", "cards": ["rose_beads", "holy_emblem"], "theme": "pure" },
+    { "id": "c05_execution", "cards": ["armor_piercing_sting", "execution_moment"], "theme": "pure" },
+    { "id": "c06_judgement", "cards": ["judgement_chase", "faith_insight"], "theme": "pure" },
+    { "id": "c07_holy_heal_chain", "cards": ["holy_light_heal", "hymn_chain"], "theme": "pure" },
+    { "id": "c08_annihilate", "cards": ["annihilate_shot", "suppressive_fire"], "theme": "neutral" },
+    { "id": "c09_flame_aid", "cards": ["dragon_breath", "field_first_aid"], "theme": "neutral" },
+    { "id": "c10_blood_chaos", "cards": ["blood_sacrifice", "chaos_blade"], "theme": "corruption" },
+    { "id": "c11_vampiric", "cards": ["vampiric_strike", "vampiric_fang"], "theme": "corruption" },
+    { "id": "c12_abyssal", "cards": ["abyssal_gaze", "abyss_touch"], "theme": "corruption" },
+    { "id": "c13_pain_poison", "cards": ["gas_grenade", "pain_share"], "theme": "corruption" },
+    { "id": "c14_blood_offering", "cards": ["blood_offering", "sinking_sacrifice"], "theme": "corruption" },
+    { "id": "c15_chain_tentacle", "cards": ["chain_fang", "corrupt_tentacle"], "theme": "corruption" },
+    { "id": "c16_wound_turn", "cards": ["wound_reversal", "wound_mend"], "theme": "corruption" },
+    { "id": "c17_life_line", "cards": ["life_surge", "last_stand_charge"], "theme": "corruption" },
+    { "id": "c18_berserk", "cards": ["berserk_slaughter", "blood_blade_dance"], "theme": "corruption" }
+  ],
+  "theme_weights": {
+    "pure_miracle": { "pure": 3, "neutral": 1, "corruption": 1 },
+    "corruption_onslaught": { "corruption": 3, "neutral": 1, "pure": 1 }
+  }
+}

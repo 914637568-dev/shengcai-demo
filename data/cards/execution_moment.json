@@ -1,0 +1,13 @@
+{
+  "id": "execution_moment",
+  "display_name": "处决时刻",
+  "cost": 1,
+  "rarity": "common",
+  "type": "attack",
+  "damage": 7,
+  "hits": 1,
+  "block": 0,
+  "double_damage_vs_vulnerable": true,
+  "description": "造成 7 点伤害；若目标有易伤，伤害翻倍。",
+  "tags": ["近战", "处刑"]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "choir_master",
+  "display_name": "唱诗班主",
+  "max_hp": 125,
+  "base_damage": 8,
+  "description": "虚潮渗透者头目，用歌声腐蚀意志。",
+  "intents": [
+    { "type": "vulnerable_attack", "amount": 7, "vulnerable": 2, "label": "低语腐蚀" },
+    { "type": "strength", "amount": 3, "label": "和声叠加" },
+    { "type": "attack", "amount": 11, "label": "潮汐重唱" },
+    { "type": "block", "amount": 12, "label": "回响屏障" },
+    { "type": "weak_attack", "amount": 6, "weak": 2, "label": "意志蚕食" },
+    { "type": "strength", "amount": 3, "label": "和声叠加" },
+    { "type": "attack", "amount": 14, "label": "深渊咏叹" },
+    { "type": "charge", "amount": 24, "label": "终章蓄势" },
+    { "type": "attack", "amount": 24, "label": "终章咏叹" }
+  ]
+}

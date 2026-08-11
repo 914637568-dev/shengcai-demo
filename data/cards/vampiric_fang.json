@@ -1,0 +1,13 @@
+{
+  "id": "vampiric_fang",
+  "display_name": "嗜血獠牙",
+  "cost": 1,
+  "rarity": "common",
+  "type": "attack",
+  "damage": 4,
+  "hits": 2,
+  "block": 0,
+  "lifesteal_percent": 40,
+  "description": "连续攻击两次，每次造成 4 点伤害；吸血 40%（回复总伤害的 40%）。",
+  "tags": ["腐化", "近战"]
+}

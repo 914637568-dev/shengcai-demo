@@ -1,0 +1,121 @@
+{
+  "id": "twin_icon_story",
+  "title": "双面圣像",
+  "start_node": "n0_briefing",
+  "nodes": [
+    {
+      "id": "n0_briefing",
+      "type": "event",
+      "title": "开场简报",
+      "text": "边陲殖民地「灰烬礼拜堂」爆发教派指控。治安官报告：全村崇拜虚潮圣像。逃出来的村民却说：执法队把真圣像换成了伪造的虚潮标记，栽赃整村，为了底下的矿脉。\n\n你只有一次圣裁局授权的调查窗口。",
+      "choices": [
+        { "label": "前往灰烬礼拜堂", "next": "n1_fork" }
+      ]
+    },
+    {
+      "id": "n1_fork",
+      "type": "event",
+      "title": "岔路",
+      "text": "进村前，两个信使同时找到你——治安官的机侍递上执法记录，村民的女孩递来一段录音。",
+      "choices": [
+        {
+          "label": "A. 先审执法记录",
+          "next": "n2a_order",
+          "outcome": { "evidence": 1, "corruption_delta": -2, "flags": ["route_order"] }
+        },
+        {
+          "label": "B. 先听录音",
+          "next": "n2b_night",
+          "outcome": { "evidence": 1, "flags": ["route_trust"] }
+        }
+      ]
+    },
+    {
+      "id": "n2a_order",
+      "type": "battle",
+      "title": "秩序的代价",
+      "enemies": [
+        { "id": "void_cultist", "count": 2 }
+      ],
+      "next": "n3_icon"
+    },
+    {
+      "id": "n2b_night",
+      "type": "battle",
+      "title": "黑夜里的脚步",
+      "enemies": [
+        { "id": "poison_blade_hunter", "count": 1 }
+      ],
+      "next": "n3_icon"
+    },
+    {
+      "id": "n3_icon",
+      "type": "event",
+      "title": "圣像的两张脸",
+      "text": "礼拜堂地下找到圣像。它一面是四十年的守护铭文，另一面浮雕着潮汐吞舟。治安官站在门口等你交出来。",
+      "choices": [
+        {
+          "label": "A. 烧掉圣像",
+          "next": "n4a_warden",
+          "outcome": { "faith": 15, "evidence": -2, "corruption_delta": -5, "flags": ["icon_burned"] }
+        },
+        {
+          "label": "B. 私藏圣像",
+          "next": "n4b_choir",
+          "outcome": { "evidence": 3, "corruption_delta": 8, "flags": ["icon_hidden", "village_alive"] }
+        },
+        {
+          "label": "C. 转交圣裁局",
+          "next": "n4b_choir",
+          "outcome": { "influence": 20, "corruption_delta": -5, "flags": ["icon_turned_in"] }
+        }
+      ]
+    },
+    {
+      "id": "n4a_warden",
+      "type": "battle",
+      "title": "决战：铁面执刑官",
+      "enemies": [
+        { "id": "iron_mask_warden", "count": 1 }
+      ],
+      "next": "n5_ending"
+    },
+    {
+      "id": "n4b_choir",
+      "type": "battle",
+      "title": "决战：唱诗班主",
+      "enemies": [
+        { "id": "choir_master", "count": 1 }
+      ],
+      "next": "n5_ending"
+    },
+    {
+      "id": "n5_ending",
+      "type": "ending",
+      "title": "结局",
+      "variants": [
+        {
+          "title": "深夜",
+          "corruption_min": 8,
+          "text": "你带着圣像走进深夜。矿脉的账目、执法队的名单、村民的证词——全都留在身后。\n\n下一份来自灰烬礼拜堂的报告，将由你署名发布。"
+        },
+        {
+          "title": "真相与废墟",
+          "evidence_min": 3,
+          "flag": "village_alive",
+          "text": "你证明了双方都在撒谎：圣像是赝品，栽赃者另有其人。灰烬礼拜堂被废弃，村民散了，治安官被调离。\n\n你知道了真相，也失去了所有盟友。"
+        },
+        {
+          "title": "升迁",
+          "flag": "icon_turned_in",
+          "text": "圣像被转交圣裁局，案件结案，你获得嘉奖。灰烬礼拜堂的村民被带走「审查」，名单最后一行写着：重新安置。\n\n你升迁了。名单永远印在记忆里。"
+        },
+        {
+          "title": "灰烬中的审判",
+          "default": true,
+          "text": "圣像化为灰烬，礼拜堂在烈火中沉默。治安官满意地离开，村民们在你身后跪下——不知道是在感谢你，还是在诅咒你。\n\n你烧掉了答案，也烧掉了问题。"
+        }
+      ]
+    }
+  ]
+}

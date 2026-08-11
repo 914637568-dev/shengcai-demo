@@ -23,6 +23,9 @@ config/icon="res://icon.svg"
 
 CardDB="*res://scripts/autoload/card_db.gd"
 EventBus="*res://scripts/autoload/event_bus.gd"
+RunState="*res://scripts/autoload/run_state.gd"
+StoryState="*res://scripts/autoload/story_state.gd"
+AudioManager="*res://scripts/autoload/audio_manager.gd"
 
 [display]
 
@@ -34,3 +37,4 @@ window/stretch/mode="canvas_items"
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

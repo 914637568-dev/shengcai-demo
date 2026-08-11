@@ -1,0 +1,8 @@
+{
+  "id": "corruption_incense",
+  "display_name": "腐化香炉",
+  "rarity": "starter",
+  "type": "relic",
+  "description": "每回合 1 次：献祭 1 张手牌（本场移除），本场腐化 +1（上限 +5）。",
+  "tags": ["腐化"]
+}

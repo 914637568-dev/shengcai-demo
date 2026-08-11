@@ -1,0 +1,15 @@
+{
+  "id": "chaos_blade",
+  "display_name": "混沌之刃",
+  "cost": 2,
+  "rarity": "rare",
+  "type": "attack",
+  "damage": 16,
+  "hits": 1,
+  "block": 0,
+  "description": "造成 16 点伤害，自身受到 4 点反噬。",
+  "tags": ["腐化", "近战"],
+  "effects": [
+    { "type": "self_damage", "amount": 4 }
+  ]
+}

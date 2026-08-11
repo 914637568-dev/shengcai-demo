@@ -1,0 +1,13 @@
+{
+  "id": "sinking_sacrifice",
+  "display_name": "沉沦献祭",
+  "cost": 1,
+  "rarity": "common",
+  "type": "skill",
+  "description": "撕裂 3，换来 3 力量。\n腐化越深，力量越狂（最多 5）。",
+  "tags": ["腐化", "献祭"],
+  "effects": [
+    { "type": "gain_wound", "amount": 3 },
+    { "type": "gain_strength", "amount": 3, "per_corruption_every": 5, "per_corruption_amount": 1 }
+  ]
+}

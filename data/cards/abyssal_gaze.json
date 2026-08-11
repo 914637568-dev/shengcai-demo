@@ -1,0 +1,13 @@
+{
+  "id": "abyssal_gaze",
+  "display_name": "深渊凝视",
+  "cost": 2,
+  "rarity": "rare",
+  "type": "attack",
+  "damage": 10,
+  "hits": 1,
+  "block": 0,
+  "damage_per_corruption": 1,
+  "description": "造成 10 + 1×腐化 点伤害（腐化为整局固定值）。",
+  "tags": ["腐化", "灵能"]
+}

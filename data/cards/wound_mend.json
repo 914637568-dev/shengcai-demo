@@ -1,0 +1,12 @@
+{
+  "id": "wound_mend",
+  "display_name": "伤口缝合",
+  "cost": 1,
+  "rarity": "common",
+  "type": "defense",
+  "description": "缝合伤口：每层撕裂变 1 格挡 + 1 生命。\n腐化越深，愈合越强。",
+  "tags": ["防御", "血誓"],
+  "effects": [
+    { "type": "wound_to_block_heal", "block_rate": 1, "heal_rate": 1, "bonus_every": 5, "bonus_amount": 1 }
+  ]
+}

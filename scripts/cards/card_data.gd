@@ -25,8 +25,23 @@ extends Resource
 @export var damage_per_faith: int = 0
 ## M4：每点信仰附加格挡（如「玫瑰念珠」5 + 2×信仰）
 @export var block_per_faith: int = 0
+## M7：每点腐化附加伤害（如「深渊凝视」8 + 2×腐化）；腐化越高攻击越强
+@export var damage_per_corruption: int = 0
+## M8：吸血百分比（0-100）——按本卡造成总伤害的百分比回复生命（如 50 = 回复一半）
+@export var lifesteal_percent: int = 0
 ## M4 扩展：目标有易伤时伤害翻倍（如「歼灭射击」10 伤，易伤目标 20）
 @export var double_damage_vs_vulnerable: bool = false
+## M9：血誓——打出时按当前生命百分比支付（30 = 30%，无视格挡）
+@export var hp_cost_percent: int = 0
+## M9：血誓腐化减免：每 hp_cost_percent_every 点腐化，百分比支付减少 hp_cost_percent_amount
+@export var hp_cost_percent_every: int = 0
+@export var hp_cost_percent_amount: int = 0
+## M9：背水——生命低于触发线时，伤害额外增加 low_hp_damage_bonus
+@export var low_hp_damage_bonus: int = 0
+## M9：背水触发线基础百分比（30 = 生命 ≤30%），每 low_hp_threshold_every 点腐化放宽 low_hp_threshold_amount
+@export var low_hp_threshold_base: int = 0
+@export var low_hp_threshold_every: int = 0
+@export var low_hp_threshold_amount: int = 0
 ## 消耗：打出后移出战斗，不进弃牌堆
 @export var exhaust: bool = false
 ## 附加效果（声明式），支持 type：

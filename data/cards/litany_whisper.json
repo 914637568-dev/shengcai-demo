@@ -1,0 +1,16 @@
+{
+  "id": "litany_whisper",
+  "display_name": "连祷低语",
+  "cost": 1,
+  "rarity": "common",
+  "type": "skill",
+  "damage": 0,
+  "hits": 1,
+  "block": 0,
+  "description": "抽 1 张牌，获得 1 点信仰。",
+  "tags": ["圣歌", "祷言"],
+  "effects": [
+    { "type": "draw", "amount": 1 },
+    { "type": "gain_faith", "amount": 1 }
+  ]
+}

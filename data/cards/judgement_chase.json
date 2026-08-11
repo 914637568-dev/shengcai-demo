@@ -1,0 +1,15 @@
+{
+  "id": "judgement_chase",
+  "display_name": "圣裁追击",
+  "cost": 1,
+  "rarity": "common",
+  "type": "attack",
+  "damage": 6,
+  "hits": 1,
+  "block": 0,
+  "description": "造成 6 点伤害；若目标带易伤，回复 1 点能量。",
+  "tags": ["圣歌", "处刑"],
+  "effects": [
+    { "type": "target_status_reward", "status": "vulnerable", "energy": 1 }
+  ]
+}

@@ -43,9 +43,25 @@ func exhaust_from_hand(index: int) -> void:
 	exhausted.append(hand[index])
 	hand.remove_at(index)
 
-func discard_hand() -> void:
-	discard_pile.append_array(hand)
-	hand.clear()
+## 弃光手牌；keep 指定的卡保留在手牌（禁魔锁链锁定卡跨回合保留）
+func discard_hand(keep: CardData = null) -> void:
+	if keep == null:
+		discard_pile.append_array(hand)
+		hand.clear()
+		return
+	var kept: Array[CardData] = []
+	for card in hand:
+		if card == keep:
+			kept.append(card)
+		else:
+			discard_pile.append(card)
+	hand = kept
+
+## 本场移除：从手牌直接消失，不进弃牌堆/消耗堆（腐化香炉献祭用）
+func remove_from_hand(index: int) -> void:
+	if index < 0 or index >= hand.size():
+		return
+	hand.remove_at(index)
 
 func _is_exhausted() -> bool:
 	return draw_pile.is_empty() and discard_pile.is_empty()
