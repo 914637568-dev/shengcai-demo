@@ -21,12 +21,14 @@
         {
           "label": "A. 查阅港务日志",
           "next": "n2_requiem",
-          "outcome": { "intel": 15, "reveal_intent": true }
+          "outcome": { "intel": 15, "reveal_intent": true },
+          "flavor": "日志终端在黑暗中亮起。最后的记录被人用圣裁局暗码封存——有人故意把整艘船引向那首歌。你记下了暗码的指向。"
         },
         {
           "label": "B. 直接清空停靠区",
           "next": "n2_requiem",
-          "outcome": { "opening_block": 8 }
+          "outcome": { "opening_block": 8 },
+          "flavor": "你没有碰那台终端。弹夹上膛，脚步碾过七双折返的脚印，停靠区在你身后彻底安静下来。"
         }
       ]
     },
@@ -48,12 +50,14 @@
         {
           "label": "A. 带她走",
           "next": "n4_threshold",
-          "outcome": { "flags": ["vila_trust"] }
+          "outcome": { "flags": ["vila_trust"] },
+          "flavor": "她握住你的手，腕上旧疤像一枚潮汐印记。你把她带离货舱——有些债，得先记下，再当面偿还。"
         },
         {
           "label": "B. 先搜货物再决定",
           "next": "n4_threshold",
-          "outcome": { "evidence": 2, "corruption_delta": 3, "flags": ["vila_hates"] }
+          "outcome": { "evidence": 2, "corruption_delta": 3, "flags": ["vila_hates"] },
+          "flavor": "你翻过冷冻柜与货箱，找到几份藏得很深的记录。再回头时，女孩看你的眼神已经变了。"
         }
       ]
     },
@@ -76,12 +80,14 @@
         {
           "label": "A. 打断合唱",
           "next": "n6_final",
-          "outcome": { "evidence": 3 }
+          "outcome": { "evidence": 3 },
+          "flavor": "你打断了合唱。歌声断线的瞬间，所有船员同时回头看向你——仪式中止，证据留在控制台上。"
         },
         {
           "label": "B. 让合唱完成",
           "next": "n6_final",
-          "outcome": { "corruption_delta": 5, "flags": ["choir_let_continue", "boss_buff"] }
+          "outcome": { "corruption_delta": 5, "flags": ["choir_let_continue", "boss_buff"] },
+          "flavor": "你没有动。歌声走完最后一个音符，船舱静得能听见心跳。你知道，仪式已经完成了。"
         }
       ]
     },

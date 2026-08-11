@@ -13,12 +13,14 @@
         {
           "label": "纯净连击 · 奇迹流",
           "next": "lt_briefing",
-          "outcome": { "deck_id": "pure_miracle", "corruption_delta": 0 }
+          "outcome": { "deck_id": "pure_miracle", "corruption_delta": 0 },
+          "flavor": "你收起杂念，选择以信仰与连击为剑——纯净之路，容不下杂质。"
         },
         {
           "label": "腐化数值 · 战斗爽流",
           "next": "lt_briefing",
-          "outcome": { "deck_id": "corruption_onslaught", "corruption_delta": 10 }
+          "outcome": { "deck_id": "corruption_onslaught", "corruption_delta": 10 },
+          "flavor": "你松开剑穗，选择以血与代价为薪——腐化之路，来者不拒。"
         }
       ]
     },
@@ -42,12 +44,14 @@
         {
           "label": "A. 查阅港务日志",
           "next": "lt_requiem_battle",
-          "outcome": { "intel": 15, "reveal_intent": true }
+          "outcome": { "intel": 15, "reveal_intent": true },
+          "flavor": "日志终端在黑暗中亮起。最后的记录被人用圣裁局暗码封存——有人故意把整艘船引向那首歌。你记下了暗码的指向。"
         },
         {
           "label": "B. 直接清空停靠区",
           "next": "lt_requiem_battle",
-          "outcome": { "opening_block": 8 }
+          "outcome": { "opening_block": 8 },
+          "flavor": "你没有碰那台终端。弹夹上膛，脚步碾过七双折返的脚印，停靠区在你身后彻底安静下来。"
         }
       ]
     },
@@ -70,12 +74,14 @@
         {
           "label": "A. 带她走",
           "next": "lt_threshold_battle",
-          "outcome": { "flags": ["vila_trust"] }
+          "outcome": { "flags": ["vila_trust"] },
+          "flavor": "她握住你的手，腕上旧疤像一枚潮汐印记。你把她带离货舱——有些债，得先记下，再当面偿还。"
         },
         {
           "label": "B. 先搜货物再决定",
           "next": "lt_threshold_battle",
-          "outcome": { "evidence": 2, "corruption_delta": 3, "flags": ["vila_hates"] }
+          "outcome": { "evidence": 2, "corruption_delta": 3, "flags": ["vila_hates"] },
+          "flavor": "你翻过冷冻柜与货箱，找到几份藏得很深的记录。再回头时，女孩看你的眼神已经变了。"
         }
       ]
     },
@@ -99,12 +105,14 @@
         {
           "label": "A. 打断合唱",
           "next": "lt_final_battle",
-          "outcome": { "evidence": 3 }
+          "outcome": { "evidence": 3 },
+          "flavor": "你打断了合唱。歌声断线的瞬间，所有船员同时回头看向你——仪式中止，证据留在控制台上。"
         },
         {
           "label": "B. 让合唱完成",
           "next": "lt_final_battle",
-          "outcome": { "corruption_delta": 5, "flags": ["choir_let_continue", "boss_buff"] }
+          "outcome": { "corruption_delta": 5, "flags": ["choir_let_continue", "boss_buff"] },
+          "flavor": "你没有动。歌声走完最后一个音符，船舱静得能听见心跳。你知道，仪式已经完成了。"
         }
       ]
     },
@@ -147,12 +155,14 @@
         {
           "label": "A. 先审执法记录",
           "next": "icon_order_battle",
-          "outcome": { "evidence": 1, "corruption_delta": -2, "flags": ["route_order"] }
+          "outcome": { "evidence": 1, "corruption_delta": -2, "flags": ["route_order"] },
+          "flavor": "执法记录滴水不漏——太干净了，干净得像一份提前写好的证词。你把它收进口袋。"
         },
         {
           "label": "B. 先听录音",
           "next": "icon_night_battle",
-          "outcome": { "evidence": 1, "flags": ["route_trust"] }
+          "outcome": { "evidence": 1, "flags": ["route_trust"] },
+          "flavor": "录音里只有矿脉爆破的闷响，和一声被压下去的呼救。你把那段声音听完，才放下。"
         }
       ]
     },
@@ -184,17 +194,20 @@
         {
           "label": "A. 烧掉圣像",
           "next": "icon_warden_battle",
-          "outcome": { "faith": 15, "evidence": -2, "corruption_delta": -5, "flags": ["icon_burned"] }
+          "outcome": { "faith": 15, "evidence": -2, "corruption_delta": -5, "flags": ["icon_burned"] },
+          "flavor": "圣像在火中裂成两半，露出被替换过的内芯。你烧掉了答案，也烧掉了问题。"
         },
         {
           "label": "B. 私藏圣像",
           "next": "icon_choir_battle",
-          "outcome": { "evidence": 3, "corruption_delta": 8, "add_curse": "void_whisper", "add_card": "blood_oath_contract", "flags": ["icon_hidden", "village_alive"] }
+          "outcome": { "evidence": 3, "corruption_delta": 8, "add_curse": "void_whisper", "add_card": "blood_oath_contract", "flags": ["icon_hidden", "village_alive"] },
+          "flavor": "你把它裹进斗篷。圣像贴着胸口发烫，像一颗还在跳动的、被污染的心脏。"
         },
         {
           "label": "C. 转交圣裁局",
           "next": "icon_choir_battle",
-          "outcome": { "influence": 20, "corruption_delta": -5, "flags": ["icon_turned_in"] }
+          "outcome": { "influence": 20, "corruption_delta": -5, "flags": ["icon_turned_in"] },
+          "flavor": "你把圣像交出去。交接的瞬间，你看见治安官的眼睛亮了一下——太快了，快得不像意外。"
         }
       ]
     },

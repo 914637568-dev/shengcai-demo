@@ -9,6 +9,7 @@ extends Control
 @onready var story_image: TextureRect = %StoryImage
 @onready var choices_box: VBoxContainer = %ChoicesBox
 @onready var outcome_overlay: Control = %OutcomeOverlay
+@onready var outcome_story_label: Label = %OutcomeStoryLabel
 @onready var outcome_text_label: Label = %OutcomeTextLabel
 
 ## 叙事标记 → 玩家可读描述（选择后果弹窗展示）
@@ -96,9 +97,21 @@ func _on_choice_pressed(choice: Dictionary) -> void:
 	var outcome: Dictionary = choice.get("outcome", {})
 	StoryState.apply_outcome(outcome)
 	var lines := _describe_outcome(outcome)
+	# M11：剧情解释——选择后果用叙事文本包裹，而不是冰冷的数值
+	var flavor := str(choice.get("flavor", "")).strip_edges()
+	if flavor.is_empty():
+		outcome_story_label.visible = false
+	else:
+		outcome_story_label.text = flavor
+		outcome_story_label.visible = true
 	if lines.is_empty():
-		# 纯推进节点（如开场简报）：没有后果可展示，直接进入卡牌奖励或下一节点
-		_offer_reward_or_advance(str(choice.get("next", "")))
+		# 纯推进节点（如开场简报）：没有数值后果，但有剧情解释时也弹窗展示
+		if flavor.is_empty():
+			_offer_reward_or_advance(str(choice.get("next", "")))
+			return
+		outcome_text_label.text = ""
+		_pending_next = str(choice.get("next", ""))
+		outcome_overlay.visible = true
 		return
 	# 有可见后果时先弹窗确认，避免"选了没反应 / 结果来得莫名其妙"
 	outcome_text_label.text = "\n".join(lines)

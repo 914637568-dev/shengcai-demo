@@ -173,6 +173,15 @@ theme_override_font_sizes/font_size = 26
 text = "选择后果"
 horizontal_alignment = 1
 
+[node name="OutcomeStoryLabel" type="Label" parent="OutcomeOverlay/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.82, 0.72, 1)
+theme_override_font_sizes/font_size = 21
+text = ""
+autowrap_mode = 3
+horizontal_alignment = 1
+
 [node name="OutcomeTextLabel" type="Label" parent="OutcomeOverlay/Center/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2

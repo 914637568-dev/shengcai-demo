@@ -21,12 +21,14 @@
         {
           "label": "A. 先审执法记录",
           "next": "n2a_order",
-          "outcome": { "evidence": 1, "corruption_delta": -2, "flags": ["route_order"] }
+          "outcome": { "evidence": 1, "corruption_delta": -2, "flags": ["route_order"] },
+          "flavor": "执法记录滴水不漏——太干净了，干净得像一份提前写好的证词。你把它收进口袋。"
         },
         {
           "label": "B. 先听录音",
           "next": "n2b_night",
-          "outcome": { "evidence": 1, "flags": ["route_trust"] }
+          "outcome": { "evidence": 1, "flags": ["route_trust"] },
+          "flavor": "录音里只有矿脉爆破的闷响，和一声被压下去的呼救。你把那段声音听完，才放下。"
         }
       ]
     },
@@ -57,17 +59,20 @@
         {
           "label": "A. 烧掉圣像",
           "next": "n4a_warden",
-          "outcome": { "faith": 15, "evidence": -2, "corruption_delta": -5, "flags": ["icon_burned"] }
+          "outcome": { "faith": 15, "evidence": -2, "corruption_delta": -5, "flags": ["icon_burned"] },
+          "flavor": "圣像在火中裂成两半，露出被替换过的内芯。你烧掉了答案，也烧掉了问题。"
         },
         {
           "label": "B. 私藏圣像",
           "next": "n4b_choir",
-          "outcome": { "evidence": 3, "corruption_delta": 8, "flags": ["icon_hidden", "village_alive"] }
+          "outcome": { "evidence": 3, "corruption_delta": 8, "flags": ["icon_hidden", "village_alive"] },
+          "flavor": "你把它裹进斗篷。圣像贴着胸口发烫，像一颗还在跳动的、被污染的心脏。"
         },
         {
           "label": "C. 转交圣裁局",
           "next": "n4b_choir",
-          "outcome": { "influence": 20, "corruption_delta": -5, "flags": ["icon_turned_in"] }
+          "outcome": { "influence": 20, "corruption_delta": -5, "flags": ["icon_turned_in"] },
+          "flavor": "你把圣像交出去。交接的瞬间，你看见治安官的眼睛亮了一下——太快了，快得不像意外。"
         }
       ]
     },

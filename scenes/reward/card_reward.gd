@@ -10,6 +10,8 @@ const RewardGenerator := preload("res://scripts/rewards/reward_generator.gd")
 @onready var skip_button: Button = %SkipButton
 @onready var gift_overlay: Control = %GiftOverlay
 @onready var gift_text_label: Label = %GiftTextLabel
+@onready var detail_overlay: Control = %DetailOverlay
+@onready var detail_text_label: Label = %DetailTextLabel
 
 var _offer: Array[Dictionary] = []
 var _selected_combo: Dictionary = {}
@@ -39,6 +41,8 @@ func _build_combos() -> void:
 		button.custom_minimum_size = Vector2(250, 200)
 		button.text = _combo_text(combo)
 		button.pressed.connect(_on_combo_pressed.bind(combo))
+		# M11：右键查看卡牌详情，避免选完才知道效果
+		button.gui_input.connect(_on_combo_gui_input.bind(combo))
 		cards_box.add_child(button)
 
 ## 组合按钮文本：两张卡名 + 提示
@@ -50,6 +54,7 @@ func _combo_text(combo: Dictionary) -> String:
 	lines.append(" + ".join(names))
 	lines.append("")
 	lines.append("选择这组搭配卡")
+	lines.append("右键查看详情")
 	return "\n".join(lines)
 
 func _card_summary(card_id: String) -> String:
@@ -65,6 +70,23 @@ func _on_combo_pressed(combo: Dictionary) -> void:
 		lines.append(_card_text(str(cid)))
 	gift_text_label.text = "\n".join(lines)
 	gift_overlay.visible = true
+
+## M11：组合按钮右键 → 弹出卡牌详情预览（不改变选择状态）
+func _on_combo_gui_input(event: InputEvent, combo: Dictionary) -> void:
+	if not event is InputEventMouseButton:
+		return
+	var mouse_event := event as InputEventMouseButton
+	if not mouse_event.pressed or mouse_event.button_index != MOUSE_BUTTON_RIGHT:
+		return
+	var lines := PackedStringArray()
+	for cid in combo.get("cards", []):
+		lines.append("")
+		lines.append(_card_detail_text(str(cid)))
+	detail_text_label.text = "\n".join(lines)
+	detail_overlay.visible = true
+
+func _on_detail_close_pressed() -> void:
+	detail_overlay.visible = false
 
 func _on_confirm_pressed() -> void:
 	var added: Array[String] = []
@@ -113,6 +135,18 @@ func _card_text(card_id: String) -> String:
 		var effect_text := _effect_text(effect)
 		if not effect_text.is_empty():
 			lines.append(effect_text)
+	return "\n".join(lines)
+
+## M11：详情版卡面 = 数值/效果 + 卡面文案（玩家可读描述）
+func _card_detail_text(card_id: String) -> String:
+	var card := CardDB.get_card(card_id)
+	if card == null:
+		return card_id
+	var lines := PackedStringArray()
+	lines.append(_card_text(card_id))
+	if not card.description.is_empty():
+		lines.append("")
+		lines.append(card.description)
 	return "\n".join(lines)
 
 func _damage_line(card: CardData) -> String:
