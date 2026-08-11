@@ -37,6 +37,8 @@ static func load_from_file(path: String):
 	relic.rarity = str(data.get("rarity", "starter")).strip_edges()
 	relic.type = str(data.get("type", "relic")).strip_edges()
 	relic.description = str(data.get("description", "")).strip_edges()
+	relic.image = str(data.get("image", "")).strip_edges()
+	relic.flavor = str(data.get("flavor", "")).strip_edges()
 	for tag in data.get("tags", []):
 		relic.tags.append(str(tag).strip_edges())
 	return relic

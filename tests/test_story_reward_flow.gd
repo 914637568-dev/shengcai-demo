@@ -37,7 +37,12 @@ func _test_full_story_reward_flow() -> void:
 	if not story_state.is_story_active():
 		return
 
-	# 开局卡组选择节点：选择纯净卡组
+	# 开局序章 → 卡组选择：选择纯净卡组
+	var prologue: Dictionary = story_state.get_current_node()
+	_expect(prologue.get("id") == "n0_prologue", "起点为序章")
+	var prologue_choice: Dictionary = prologue["choices"][0]
+	story_state.apply_outcome(prologue_choice.get("outcome", {}))
+	_expect(story_state.go_to(str(prologue_choice.get("next", ""))), "序章推进到卡组选择")
 	var start_node: Dictionary = story_state.get_current_node()
 	_expect(start_node.get("id") == "n0_deck_choice", "起点为卡组选择节点")
 	var deck_choice: Dictionary = start_node["choices"][0]
@@ -54,8 +59,8 @@ func _test_full_story_reward_flow() -> void:
 			"event":
 				var choice: Dictionary = node["choices"][0]
 				story_state.apply_outcome(choice.get("outcome", {}))
-				# 卡组选择节点不弹奖励；其余事件触发三选一 + 搭配赠送
-				if str(node.get("id", "")) != "n0_deck_choice":
+				# 序章/卡组选择等流程节点声明 skip_reward，不弹奖励；其余事件触发三选一 + 搭配赠送
+				if not bool(node.get("skip_reward", false)):
 					var offer := RewardGenerator.generate_offer(
 						run_state.selected_deck_id, run_state.current_deck, run_state.shown_combo_ids
 					)

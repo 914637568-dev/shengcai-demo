@@ -4,5 +4,7 @@
   "rarity": "starter",
   "type": "relic",
   "description": "锁定 1 张手牌：回合结束不弃、锁定期间每回合少摸 1 张，直到打出或解锁。",
+  "image": "res://assets/art/relics/mana_lock_chain.png",
+  "flavor": "档案库里封着一条无人认领的锁链。初代圣裁官用它锁住自己的右手——据说她掌心的牌库会低语，只有锁链压着，才不往她梦里爬。\n\n她退休那天，锁链没有解开。牌库留给了后人，她本人走进了卷宗最深的一格。",
   "tags": ["纯净"]
 }

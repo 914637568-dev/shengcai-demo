@@ -166,6 +166,8 @@ func _test_ending_variants() -> void:
 func _test_deck_choice() -> void:
 	print("-- 完整剧情卡组选择")
 	_expect(_story_state.start_story("judgement_chain"), "完整剧情能加载")
+	_expect(_story_state.get_current_node().get("id", "") == "n0_prologue", "完整剧情从序章开始")
+	_expect(_story_state.go_to("n0_deck_choice"), "序章推进到卡组选择")
 	_expect(_story_state.get_current_node().get("id", "") == "n0_deck_choice", "完整剧情从卡组选择开始")
 	var node: Dictionary = _story_state.get_current_node()
 	var choices: Array = node.get("choices", [])
@@ -175,6 +177,7 @@ func _test_deck_choice() -> void:
 	_expect(_run_state.corruption == 0, "纯净流初始腐化 0")
 	# 腐化流（重新开始后再选）
 	_expect(_story_state.start_story("judgement_chain"), "重新开始完整剧情")
+	_expect(_story_state.go_to("n0_deck_choice"), "重新开始后推进到卡组选择")
 	choices = _story_state.get_current_node().get("choices", [])
 	_story_state.apply_outcome(choices[1].get("outcome", {}))
 	_expect(_run_state.selected_deck_id == "corruption_onslaught", "腐化流卡组生效")

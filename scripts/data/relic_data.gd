@@ -13,5 +13,9 @@ extends Resource
 @export var type: String = "relic"
 ## 卡面说明文字，直接展示给玩家
 @export var description: String = ""
+## 遗物配图路径（res://assets/art/relics/*.png），展示层置于介绍上方
+@export var image: String = ""
+## 故事性介绍（黑暗之魂式物品文案），选择卡组后随正式说明一起展示
+@export var flavor: String = ""
 ## 标签，如 ["纯净"] / ["腐化"]；供流派归属与 UI 分类
 @export var tags: Array[String] = []

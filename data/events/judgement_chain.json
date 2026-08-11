@@ -1,14 +1,26 @@
 {
   "id": "judgement_chain",
   "title": "灯塔与圣像",
-  "start_node": "n0_deck_choice",
+  "start_node": "n0_prologue",
   "nodes": [
+    {
+      "id": "n0_prologue",
+      "type": "event",
+      "title": "序章 · 新人的卷宗",
+      "text": "你叫不出自己的名字——至少档案上是这么写的。你是圣裁局的新人圣裁官，三个月前从训练营毕业，桌上堆着没人愿意接的旧案。\n\n今天早晨，一份求救信号落在你桌上：边境星环港「静默灯塔」，船员们在唱歌，排队去修引擎。信号末尾压着半枚旧圣裁局暗记。\n\n卷宗最底下压着一份任命书，和一行手写的批注：别多管闲事。",
+      "image": "res://assets/art/story/deck_choice.png",
+      "skip_reward": true,
+      "choices": [
+        { "label": "翻开卷宗", "next": "n0_deck_choice" }
+      ]
+    },
     {
       "id": "n0_deck_choice",
       "type": "event",
       "title": "卡组选择",
-      "text": "圣裁局的卷宗已经铺开。接下来你将经历两条相连的调查线：边境星环港的「静默灯塔」，与边陲殖民地的「灰烬礼拜堂」。\n\n出发前，选择你的作战卡组。",
+      "text": "出发前，选择你的作战卡组：\n\n◆ 纯净连击 · 奇迹流——不靠蛮力，靠连击与信仰。牌越连越多，链越打越长，把每回合都烧成一场祈祷。\n\n◆ 腐化数值 · 战斗爽流——以血换力，以伤换伤。数值简单粗暴，代价是血线像过山车。",
       "image": "res://assets/art/story/deck_choice.png",
+      "skip_reward": true,
       "choices": [
         {
           "label": "纯净连击 · 奇迹流",

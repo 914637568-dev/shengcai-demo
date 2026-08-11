@@ -197,4 +197,82 @@ custom_minimum_size = Vector2(180, 44)
 size_flags_horizontal = 4
 text = "继续"
 
+[node name="RelicOverlay" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Dim" type="ColorRect" parent="RelicOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.68)
+
+[node name="Center" type="CenterContainer" parent="RelicOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="RelicOverlay/Center"]
+layout_mode = 2
+custom_minimum_size = Vector2(640, 0)
+theme_override_styles/panel = SubResource("StyleBoxFlat_outcome")
+
+[node name="VBox" type="VBoxContainer" parent="RelicOverlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="RelicImage" type="TextureRect" parent="RelicOverlay/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(420, 240)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RelicNameLabel" type="Label" parent="RelicOverlay/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.79, 0.64, 0.16, 1)
+theme_override_font_sizes/font_size = 28
+text = "遗物"
+horizontal_alignment = 1
+
+[node name="RelicMechanicLabel" type="Label" parent="RelicOverlay/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.72, 0.68, 1)
+theme_override_font_sizes/font_size = 18
+text = ""
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="RelicFlavorLabel" type="Label" parent="RelicOverlay/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.82, 0.72, 1)
+theme_override_font_sizes/font_size = 19
+text = ""
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="RelicContinueButton" type="Button" parent="RelicOverlay/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(180, 44)
+size_flags_horizontal = 4
+text = "收下遗物"
+
 [connection signal="pressed" from="OutcomeOverlay/Center/Panel/VBox/OutcomeContinueButton" to="." method="_on_outcome_continue_pressed"]
+[connection signal="pressed" from="RelicOverlay/Center/Panel/VBox/RelicContinueButton" to="." method="_on_relic_continue_pressed"]

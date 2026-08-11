@@ -63,12 +63,14 @@ visible = false
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 text = "纯净连击 · 奇迹流"
+tooltip_text = "连击与信仰：牌越连越多，链越打越长。讲究牌序，烧脑但爽快。"
 
 [node name="CorruptionDeckButton" type="Button" parent="CenterContainer/VBox" unique_id=1479295273]
 visible = false
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 text = "腐化数值 · 战斗爽流"
+tooltip_text = "以血换力，以伤换伤：数值暴力，血线过山车。敢赌就赢。"
 
 [node name="StoryDivider" type="Label" parent="CenterContainer/VBox" unique_id=1903194832]
 visible = false

@@ -4,5 +4,7 @@
   "rarity": "starter",
   "type": "relic",
   "description": "每回合 1 次：献祭 1 张手牌（本场移除），本场腐化 +1（上限 +5）。",
+  "image": "res://assets/art/relics/corruption_incense.png",
+  "flavor": "灰烬礼拜堂地下的香炉从未熄灭。守炉的僧侣说，那是献给虚潮的烟。可炉底埋着被替换的圣像碎片——烧掉的东西越多，烟气越像神明。\n\n你把它带走以后，每张被舍弃的牌，都会在你牌组深处化作一缕烟。",
   "tags": ["腐化"]
 }

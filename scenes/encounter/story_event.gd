@@ -2,6 +2,8 @@ extends Control
 ## 故事事件场景：渲染简报 / 事件选择 / 结局三种节点。
 ## 事件节点点击选项后应用后果并推进；战斗节点跳转战斗场景；结局节点回主菜单。
 
+const RelicLoaderScript := preload("res://scripts/data/relic_loader.gd")
+
 @onready var story_title_label: Label = %StoryTitleLabel
 @onready var state_label: Label = %StateLabel
 @onready var title_label: Label = %TitleLabel
@@ -11,6 +13,11 @@ extends Control
 @onready var outcome_overlay: Control = %OutcomeOverlay
 @onready var outcome_story_label: Label = %OutcomeStoryLabel
 @onready var outcome_text_label: Label = %OutcomeTextLabel
+@onready var relic_overlay: Control = %RelicOverlay
+@onready var relic_image: TextureRect = %RelicImage
+@onready var relic_name_label: Label = %RelicNameLabel
+@onready var relic_mechanic_label: Label = %RelicMechanicLabel
+@onready var relic_flavor_label: Label = %RelicFlavorLabel
 
 ## 叙事标记 → 玩家可读描述（选择后果弹窗展示）
 const FLAG_DESCRIPTIONS := {
@@ -41,6 +48,8 @@ const DECK_NAMES := {
 var _node: Dictionary = {}
 ## 后果弹窗确认后要前往的节点
 var _pending_next: String = ""
+## M11：卡组选择后待展示的起始遗物 id
+var _pending_relic_id: String = ""
 
 func _ready() -> void:
 	_render_current()
@@ -96,6 +105,8 @@ func _build_choices(choices: Array) -> void:
 func _on_choice_pressed(choice: Dictionary) -> void:
 	var outcome: Dictionary = choice.get("outcome", {})
 	StoryState.apply_outcome(outcome)
+	# M11：卡组选择 → 记录随卡组赠送的遗物，后果确认后弹出介绍
+	_pending_relic_id = _relic_for_deck(str(outcome.get("deck_id", "")))
 	var lines := _describe_outcome(outcome)
 	# M11：剧情解释——选择后果用叙事文本包裹，而不是冰冷的数值
 	var flavor := str(choice.get("flavor", "")).strip_edges()
@@ -120,6 +131,42 @@ func _on_choice_pressed(choice: Dictionary) -> void:
 
 func _on_outcome_continue_pressed() -> void:
 	outcome_overlay.visible = false
+	if not _pending_relic_id.is_empty():
+		_show_relic(_pending_relic_id)
+		return
+	_offer_reward_or_advance(_pending_next)
+
+## M11：卡组 id → 起始遗物 id
+func _relic_for_deck(deck_id: String) -> String:
+	match deck_id:
+		"pure_miracle":
+			return "mana_lock_chain"
+		"corruption_onslaught":
+			return "corruption_incense"
+	return ""
+
+## M11：展示遗物（配图置于介绍上方 + 正式机制说明 + 故事性介绍）
+func _show_relic(relic_id: String) -> void:
+	var relic = RelicLoaderScript.load_from_file("res://data/relics/%s.json" % relic_id)
+	if relic == null:
+		# 遗物数据缺失不阻塞流程
+		_pending_relic_id = ""
+		_offer_reward_or_advance(_pending_next)
+		return
+	relic_name_label.text = relic.display_name
+	relic_mechanic_label.text = relic.description
+	relic_flavor_label.text = relic.flavor
+	var texture: Texture2D = load(relic.image) if not relic.image.is_empty() else null
+	if texture == null:
+		relic_image.visible = false
+	else:
+		relic_image.texture = texture
+		relic_image.visible = true
+	relic_overlay.visible = true
+
+func _on_relic_continue_pressed() -> void:
+	relic_overlay.visible = false
+	_pending_relic_id = ""
 	_offer_reward_or_advance(_pending_next)
 
 ## 统一推进：普通事件经历后先进入卡牌奖励，完成后再跳转下一节点；
@@ -132,7 +179,8 @@ func _offer_reward_or_advance(next_id: String) -> void:
 	_go_to(next_id)
 
 func _should_offer_reward() -> bool:
-	return str(_node.get("id", "")) != "n0_deck_choice" and str(_node.get("type", "")) == "event"
+	# 数据驱动：节点声明 skip_reward=true 时（序章/卡组选择等流程节点）不弹卡牌奖励
+	return str(_node.get("type", "")) == "event" and not bool(_node.get("skip_reward", false))
 
 ## 把选项后果翻译成玩家可读的描述行；无任何可见后果时返回空数组
 func _describe_outcome(outcome: Dictionary) -> Array[String]:
