@@ -22,6 +22,7 @@ func _initialize() -> void:
 	_story_state._run_state = _run_state
 	_test_full_chain()
 	_test_ui_target_switching()
+	_test_victory_rewards_config()
 	if _failures == 0:
 		print("== 全部测试通过 ==")
 		quit(0)
@@ -35,6 +36,35 @@ func _expect(condition: bool, message: String) -> void:
 	else:
 		_failures += 1
 		printerr("  [失败] %s" % message)
+
+## M12：决战奖励配置——薇拉随从开场临时卡 / 合唱完成胜利奖励卡
+func _test_victory_rewards_config() -> void:
+	print("-- 决战奖励配置（镇定祷词 / 副歌回响）")
+	_expect(CardLoader.load_from_file("res://data/cards/calm_prayer.json") != null, "镇定祷词可加载")
+	_expect(CardLoader.load_from_file("res://data/cards/chorus_echo.json") != null, "副歌回响可加载")
+	# 带她走（vila_trust）：决战开场发镇定祷词
+	_expect(_story_state.start_story("judgement_chain"), "重新开始完整剧情")
+	_story_state.flags["vila_trust"] = true
+	_story_state.prepare_battle({"id": "lt_final_battle", "enemies": [], "next": "lt_epilogue"})
+	var pending_v: Dictionary = _story_state.take_pending_battle()
+	_expect(str(pending_v.get("opening_card", "")) == "calm_prayer", "决战开场配置镇定祷词")
+	_expect(int(pending_v.get("opening_block", 0)) == 5, "薇拉随从：决战开场格挡 +5")
+	# 让合唱完成（choir_let_continue）：决战胜利后获得副歌回响
+	_story_state.flags["vila_trust"] = false
+	_story_state.flags["choir_let_continue"] = true
+	_story_state.flags["boss_buff"] = true
+	_story_state.prepare_battle({"id": "lt_final_battle", "enemies": [], "next": "lt_epilogue"})
+	var pending_c: Dictionary = _story_state.take_pending_battle()
+	_expect(str(pending_c.get("victory_card", "")) == "chorus_echo", "决战胜利奖励副歌回响")
+	_expect(bool(pending_c.get("boss_buff", false)), "合唱完成：Boss 强化保留")
+	# 普通战斗不触发
+	_story_state.flags["choir_let_continue"] = false
+	_story_state.prepare_battle({"id": "lt_harbor", "enemies": [], "next": "x"})
+	var pending_n: Dictionary = _story_state.take_pending_battle()
+	_expect(
+		str(pending_n.get("opening_card", "")) == "" and str(pending_n.get("victory_card", "")) == "",
+		"普通战斗无开场/胜利卡"
+	)
 
 ## 完整链路：故事战斗节点 → 击杀全部 → 胜利信号 → 剧情推进
 func _test_full_chain() -> void:

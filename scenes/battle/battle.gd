@@ -58,6 +58,8 @@ var _controller: BattleController
 var _is_running := true
 ## 故事模式：战斗结束后记录胜负，供继续按钮跳转
 var _story_victory := false
+## M12：当前故事战斗配置（开场临时卡 / 胜利奖励卡）
+var _pending_battle: Dictionary = {}
 ## 故事模式：跳转防重（自动跳转与手动点击都可能触发）
 var _story_transitioning := false
 ## M5：记录上一帧生命，用于伤害飘字计算（hp_changed 不带旧值）
@@ -131,6 +133,7 @@ func _build_battle() -> void:
 ## 故事模式战斗：按待开配置加载敌人，应用开场格挡与 Boss 强化
 func _build_story_battle(player: Combatant) -> void:
 	var pending: Dictionary = StoryState.take_pending_battle()
+	_pending_battle = pending
 	var enemies: Array[Combatant] = []
 	var boss_buff := bool(pending.get("boss_buff", false))
 	for entry in pending.get("enemies", []):
@@ -166,6 +169,13 @@ func _build_story_battle(player: Combatant) -> void:
 	var opening_block := int(pending.get("opening_block", 0))
 	if opening_block > 0:
 		player.gain_block(opening_block)
+	# M12：货舱孤女——决战开场把临时「镇定祷词」塞入手牌（0 费消耗，打出即消失）
+	var opening_card := str(pending.get("opening_card", ""))
+	if not opening_card.is_empty():
+		var opening_card_data := CardDB.get_card(opening_card)
+		if opening_card_data != null:
+			_controller.deck.hand.append(opening_card_data)
+			_controller.hand_changed.emit()
 
 ## 按主菜单选择加载卡组预设；失败/未选择时回退机制演示卡组（场景测试依赖 STARTING_DECK_IDS）
 func _build_starting_deck() -> Array[CardData]:
@@ -249,6 +259,10 @@ func _on_battle_finished(victory: bool) -> void:
 		continue_button.visible = true
 		continue_button.text = "继续故事" if victory else "返回主菜单"
 		if victory:
+			# M12：胜利奖励——腐化质变卡「副歌回响」入组（歌声在你体内留下回响）
+			var victory_card := str(_pending_battle.get("victory_card", ""))
+			if not victory_card.is_empty():
+				RunState.add_card_to_deck(victory_card)
 			# 自动进入剧情：短暂展示胜利结果后跳转，玩家也可点按钮提前继续
 			_auto_advance_story()
 

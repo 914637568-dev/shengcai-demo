@@ -86,7 +86,7 @@
         {
           "label": "B. 让合唱完成",
           "next": "n6_final",
-          "outcome": { "corruption_delta": 5, "flags": ["choir_let_continue", "boss_buff"] },
+          "outcome": { "corruption_delta": 5, "intel": 10, "flags": ["choir_let_continue", "boss_buff"] },
           "flavor": "你没有动。歌声走完最后一个音符，船舱静得能听见心跳。你知道，仪式已经完成了。"
         }
       ]

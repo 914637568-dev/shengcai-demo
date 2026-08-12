@@ -8,6 +8,8 @@ signal story_finished
 
 const StoryLoaderScript := preload("res://scripts/data/story_loader.gd")
 const DeckLoaderScript := preload("res://scripts/data/deck_loader.gd")
+## M12：决战节点 id（完整剧情决战 / 单章决战），随从与胜利奖励在此生效
+const FINAL_BATTLE_IDS: Array[String] = ["lt_final_battle", "n6_final"]
 
 ## RunState 节点引用（动态解析：测试 headless 模式不加载 autoload，需手动挂载）
 var _run_state: Variant = null
@@ -177,12 +179,22 @@ func prepare_battle(node: Dictionary) -> void:
 	# 带上薇拉：她在决战中稳住你的阵脚（+5 开场格挡）
 	if flags.get("vila_trust", false):
 		opening_block += 5
+	# M12：货舱孤女（薇拉随从）——决战开场给 1 张临时「镇定祷词」
+	var opening_card := ""
+	if flags.get("vila_trust", false) and FINAL_BATTLE_IDS.has(str(node.get("id", ""))):
+		opening_card = "calm_prayer"
+	# M12：让合唱完成——决战胜利后获得腐化质变卡「副歌回响」
+	var victory_card := ""
+	if flags.get("choir_let_continue", false) and FINAL_BATTLE_IDS.has(str(node.get("id", ""))):
+		victory_card = "chorus_echo"
 	_battle_next_node = str(node.get("next", ""))
 	_pending_battle = {
 		"enemies": enemies,
 		"opening_block": opening_block,
 		"reveal_intent": bool(flags.get("reveal_intent", false)),
 		"boss_buff": bool(flags.get("boss_buff", false)),
+		"opening_card": opening_card,
+		"victory_card": victory_card,
 	}
 
 ## 取出并清空待开战斗配置；战斗场景构建完成后调用

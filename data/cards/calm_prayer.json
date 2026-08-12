@@ -1,0 +1,13 @@
+{
+  "id": "calm_prayer",
+  "display_name": "镇定祷词",
+  "cost": 0,
+  "rarity": "common",
+  "type": "skill",
+  "damage": 0,
+  "hits": 1,
+  "block": 6,
+  "exhaust": true,
+  "description": "薇拉的低语稳住你的心神：获得 6 格挡。",
+  "tags": ["圣歌", "防御"]
+}

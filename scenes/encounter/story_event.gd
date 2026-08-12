@@ -8,6 +8,7 @@ const RelicLoaderScript := preload("res://scripts/data/relic_loader.gd")
 @onready var state_label: Label = %StateLabel
 @onready var title_label: Label = %TitleLabel
 @onready var text_label: Label = %TextLabel
+@onready var ending_hint_label: Label = %EndingHintLabel
 @onready var story_image: TextureRect = %StoryImage
 @onready var choices_box: VBoxContainer = %ChoicesBox
 @onready var outcome_overlay: Control = %OutcomeOverlay
@@ -71,6 +72,7 @@ func _render_current() -> void:
 	AudioManager.play_story_bgm(str(_node.get("id", "")))
 	_update_state_label()
 	_clear_choices()
+	ending_hint_label.visible = false
 	match str(_node.get("type", "")):
 		"event":
 			_build_choices(_node.get("choices", []))
@@ -239,6 +241,9 @@ func _build_ending() -> void:
 	title_label.text = str(variant.get("title", _node.get("title", "结局")))
 	text_label.text = str(variant.get("text", ""))
 	_set_story_image(str(variant.get("image", "")))
+	# 体验版结束提示：引导玩家回主菜单尝试其他流派，并收集反馈
+	ending_hint_label.text = "—— 体验版剧情到此结束 ——\n你可以返回主菜单，尝试另一套流派卡组。\n游玩过程中的想法与建议对我们极其宝贵，欢迎反馈给开发组。"
+	ending_hint_label.visible = true
 	_build_return_button()
 
 ## 展示节点配图：路径为空或加载失败时隐藏占位，避免出现空白图片框
