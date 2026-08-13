@@ -36,14 +36,9 @@ func _on_twin_icon_story_pressed() -> void:
 func _on_full_story_pressed() -> void:
 	_start_story("grey_crown_archive")
 
-## 剧情测试入口：跳过所有战斗，只走事件与结局。
-func _on_skip_battles_story_pressed() -> void:
-	_start_story("grey_crown_archive", true)
-
-func _start_story(story_id: String, skip_battles: bool = false) -> void:
+func _start_story(story_id: String) -> void:
 	RunState.selected_deck_id = ""
 	RunState.corruption = 0
-	RunState.skip_battles = skip_battles
 	if StoryState.start_story(story_id):
 		get_tree().change_scene_to_file("res://scenes/encounter/story_event.tscn")
 	else:
