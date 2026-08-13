@@ -10,7 +10,8 @@
       "text": "曙光-7 全员牺牲，疑似虚潮突袭。命令很简单：收尸、取证、写报告。\n\n命令没有提「活口」。",
       "choices": [
         { "label": "出发", "next": "out_ruins" }
-      ]
+      ],
+      "image": "res://assets/art/story/out_briefing.png"
     },
     {
       "id": "out_ruins",
@@ -28,7 +29,8 @@
           "next": "out_cleaners",
           "outcome": { "intel": 10 }
         }
-      ]
+      ],
+      "image": "res://assets/art/story/out_ruins.png"
     },
     {
       "id": "out_cleaners",
@@ -56,7 +58,8 @@
           "next": "out_commander",
           "outcome": { "faith": 5 }
         }
-      ]
+      ],
+      "image": "res://assets/art/story/out_terminal.png"
     },
     {
       "id": "out_commander",
@@ -81,7 +84,8 @@
           "outcome": { "corruption_delta": 5, "flags": ["out_hidden"] },
           "flavor": "报告写「指挥官阵亡」。他从此不存在——你也一样，从此多了一个没法入睡的理由。"
         }
-      ]
+      ],
+      "image": "res://assets/art/story/out_commander.png"
     },
     {
       "id": "out_cleanup",
@@ -101,21 +105,25 @@
       "variants": [
         {
           "title": "报告的空白",
+          "image": "res://assets/art/story/out_ending_hidden.png",
           "flag": "out_hidden",
           "text": "你在报告里写「全员殉职，指挥官阵亡」。雷恩从此不存在。\n\n你记得他最后喊的那句话——「让他们查灰冠。」你没写进去，但也没忘掉。"
         },
         {
           "title": "处决",
+          "image": "res://assets/art/story/out_ending_executed.png",
           "flag": "out_executed",
           "text": "你亲手执行。他跪着，没有反抗。\n\n枪响后你翻他的档案，家人一栏是空的。他说谎了，还是档案被改过？你永远不会知道。"
         },
         {
           "title": "审判",
+          "image": "res://assets/art/story/out_ending_tried.png",
           "flag": "out_tried",
           "text": "雷恩被押回总部。开庭前一天，他「在押解途中自杀」。\n\n你收到一条内部短信：「辛苦了。」没有署名。"
         },
         {
           "title": "哨站的沉默",
+          "image": "res://assets/art/story/out_ending.png",
           "default": true,
           "text": "你写完报告，署上名。清洁队替你清理了所有痕迹。\n\n走出哨站时，你回头看了一眼——废墟里有什么东西，还在一下一下地闪着红灯。"
         }

@@ -199,6 +199,7 @@ func _epilogue_4() -> Dictionary:
 		"id": "gc_epilogue_4",
 		"type": "event",
 		"title": "哨站 · 证词",
+		"image": "res://assets/art/story/gc_epilogue_4.png",
 		"text": "曙光-7 的事结束了。你写完报告，署上名，留了一页空白。\n\n雷恩最后那句话还在你耳边。你把它锁进牛皮纸袋，和另外几件东西放在一起。",
 		"choices": [
 			{

@@ -610,6 +610,7 @@
         }
       ],
       "id": "out_briefing",
+      "image": "res://assets/art/story/out_briefing.png",
       "text": "曙光-7 全员牺牲，疑似虚潮突袭。命令很简单：收尸、取证、写报告。\n\n命令没有提「活口」。",
       "title": "收尸令",
       "type": "event"
@@ -632,6 +633,7 @@
         }
       ],
       "id": "out_ruins",
+      "image": "res://assets/art/story/out_ruins.png",
       "text": "尸体排列整齐，像一次检阅。弹药箱的朝向、警戒位的空缺——这不像突袭，像一次处决。",
       "title": "废墟",
       "type": "event"
@@ -670,6 +672,7 @@
         }
       ],
       "id": "out_terminal",
+      "image": "res://assets/art/story/out_terminal.png",
       "text": "终端还在供电。记录显示：坐标泄露前六小时，有一通总部加密长途；签发人栏是空白的，只有一串编号。\n\n同一天，还有一份调阅记录——来自你根本无权访问的部门。",
       "title": "加密终端",
       "type": "event"
@@ -709,6 +712,7 @@
         }
       ],
       "id": "out_commander",
+      "image": "res://assets/art/story/out_commander.png",
       "text": "雷恩跪在指挥室里，没有跑。他说坐标是他「上报」的——为了换家人的命。他说「上面的人」保证不会死人。\n\n他抬起头：「给我个痛快，或者把我带回去受审。别让我活着落到他们手里。」",
       "title": "指挥官",
       "type": "event"
@@ -819,6 +823,7 @@
         }
       ],
       "id": "gc_epilogue_4",
+      "image": "res://assets/art/story/gc_epilogue_4.png",
       "text": "曙光-7 的事结束了。你写完报告，署上名，留了一页空白。\n\n雷恩最后那句话还在你耳边。你把它锁进牛皮纸袋，和另外几件东西放在一起。",
       "title": "哨站 · 证词",
       "type": "event"
