@@ -151,7 +151,11 @@ func _advance() -> void:
 	match str(target.get("type", "")):
 		"battle":
 			StoryState.prepare_battle(target)
-			get_tree().change_scene_to_file("res://scenes/battle/battle.tscn")
+			if RunState.skip_battles:
+				StoryState.skip_battle()
+				get_tree().change_scene_to_file("res://scenes/encounter/story_event.tscn")
+			else:
+				get_tree().change_scene_to_file("res://scenes/battle/battle.tscn")
 		_:
 			get_tree().change_scene_to_file("res://scenes/encounter/story_event.tscn")
 

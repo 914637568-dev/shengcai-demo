@@ -85,6 +85,12 @@ custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 text = "故事模式：灰冠档案"
 
+[node name="SkipBattlesButton" type="Button" parent="CenterContainer/VBox" unique_id=295570001]
+custom_minimum_size = Vector2(280, 48)
+layout_mode = 2
+text = "剧情测试：跳过战斗"
+tooltip_text = "只走事件与结局，自动跳过所有战斗。"
+
 [node name="StoryDebugDivider" type="Label" parent="CenterContainer/VBox" unique_id=1241381761]
 visible = false
 layout_mode = 2
@@ -114,6 +120,7 @@ text = "退出"
 [connection signal="pressed" from="CenterContainer/VBox/PureDeckButton" to="." method="_on_pure_deck_pressed"]
 [connection signal="pressed" from="CenterContainer/VBox/CorruptionDeckButton" to="." method="_on_corruption_deck_pressed"]
 [connection signal="pressed" from="CenterContainer/VBox/FullStoryButton" to="." method="_on_full_story_pressed"]
+[connection signal="pressed" from="CenterContainer/VBox/SkipBattlesButton" to="." method="_on_skip_battles_story_pressed"]
 [connection signal="pressed" from="CenterContainer/VBox/LighthouseStoryButton" to="." method="_on_lighthouse_story_pressed"]
 [connection signal="pressed" from="CenterContainer/VBox/TwinIconStoryButton" to="." method="_on_twin_icon_story_pressed"]
 [connection signal="pressed" from="CenterContainer/VBox/QuitButton" to="." method="_on_quit_pressed"]

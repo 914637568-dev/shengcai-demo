@@ -232,9 +232,17 @@ func _go_to(next_id: String) -> void:
 	match str(target.get("type", "")):
 		"battle":
 			StoryState.prepare_battle(target)
-			get_tree().change_scene_to_file("res://scenes/battle/battle.tscn")
+			if _should_skip_battle():
+				StoryState.skip_battle()
+				_render_current()
+			else:
+				get_tree().change_scene_to_file("res://scenes/battle/battle.tscn")
 		_:
 			_render_current()
+
+## 剧情测试：RunState.skip_battles 为 true 时跳过战斗，直接按胜利推进。
+func _should_skip_battle() -> bool:
+	return RunState.skip_battles
 
 func _build_ending() -> void:
 	var variant: Dictionary = StoryState.pick_variant(_node)
