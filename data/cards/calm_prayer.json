@@ -9,5 +9,9 @@
   "block": 6,
   "exhaust": true,
   "description": "薇拉的低语稳住你的心神：获得 6 格挡。",
-  "tags": ["圣歌", "防御"]
+  "tags": [
+    "圣歌",
+    "防御"
+  ],
+  "art": "res://assets/art/cards/镇定祷词.png"
 }

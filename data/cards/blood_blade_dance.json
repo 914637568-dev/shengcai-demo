@@ -8,8 +8,19 @@
   "hits": 1,
   "lifesteal_percent": 30,
   "description": "血刃狂舞：16 伤，吸血 30%，撕裂 2。\n腐化越深，伤口越浅（最少 1）。",
-  "tags": ["腐化", "近战", "血誓"],
+  "tags": [
+    "腐化",
+    "近战",
+    "血誓"
+  ],
   "effects": [
-    { "type": "gain_wound", "amount": 2, "reduction_every": 5, "reduction_amount": 1, "min": 1 }
-  ]
+    {
+      "type": "gain_wound",
+      "amount": 2,
+      "reduction_every": 5,
+      "reduction_amount": 1,
+      "min": 1
+    }
+  ],
+  "art": "res://assets/art/cards/血刃狂舞.png"
 }

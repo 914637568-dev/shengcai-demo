@@ -5,9 +5,22 @@
   "rarity": "common",
   "type": "skill",
   "description": "回 8 血；满血时力量 +2、灵力溢散 1。\n腐化越深，回得越多。",
-  "tags": ["防御", "血誓"],
+  "tags": [
+    "防御",
+    "血誓"
+  ],
   "effects": [
-    { "type": "heal", "amount": 8, "per_corruption_every": 5, "per_corruption_amount": 1 },
-    { "type": "full_hp_bonus", "strength": 2, "temp_energy": 1 }
-  ]
+    {
+      "type": "heal",
+      "amount": 8,
+      "per_corruption_every": 5,
+      "per_corruption_amount": 1
+    },
+    {
+      "type": "full_hp_bonus",
+      "strength": 2,
+      "temp_energy": 1
+    }
+  ],
+  "art": "res://assets/art/cards/生命涌动.png"
 }

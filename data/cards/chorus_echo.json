@@ -10,8 +10,15 @@
   "damage_per_corruption": 1,
   "exhaust": true,
   "description": "以歌声贯穿敌阵：造成 8 + 1×腐化 伤害，抽 1 张。",
-  "tags": ["腐化", "圣歌"],
+  "tags": [
+    "腐化",
+    "圣歌"
+  ],
   "effects": [
-    { "type": "draw", "amount": 1 }
-  ]
+    {
+      "type": "draw",
+      "amount": 1
+    }
+  ],
+  "art": "res://assets/art/cards/副歌回响.png"
 }

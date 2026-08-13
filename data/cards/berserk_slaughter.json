@@ -7,8 +7,17 @@
   "damage": 7,
   "hits": 2,
   "description": "狂战之下：7×2 斩击，狂战时每段 +2。\n腐化至深，每段再 +1。",
-  "tags": ["血誓", "近战"],
+  "tags": [
+    "血誓",
+    "近战"
+  ],
   "effects": [
-    { "type": "berserk_empower", "per_hit": 2, "per_corruption_every": 10, "per_corruption_amount": 1 }
-  ]
+    {
+      "type": "berserk_empower",
+      "per_hit": 2,
+      "per_corruption_every": 10,
+      "per_corruption_amount": 1
+    }
+  ],
+  "art": "res://assets/art/cards/狂战屠戮.png"
 }

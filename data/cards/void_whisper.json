@@ -8,5 +8,8 @@
   "hits": 1,
   "block": 0,
   "description": "诅咒卡：打出无效果，占用抽牌与手牌。",
-  "tags": ["诅咒"]
+  "tags": [
+    "诅咒"
+  ],
+  "art": "res://assets/art/cards/虚潮低语.png"
 }
