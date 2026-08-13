@@ -12,6 +12,7 @@ $tests = @(
 	"tests/test_deck_metrics.gd",
 	"tests/test_deck_presets.gd",
 	"tests/test_story_loader.gd",
+	"tests/test_new_stories.gd",
 	"tests/test_story_scene.gd",
 	"tests/test_story_battle.gd",
 	"tests/test_reward_generator.gd",
