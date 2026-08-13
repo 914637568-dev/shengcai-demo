@@ -1,0 +1,130 @@
+{
+  "id": "abyss_overture",
+  "title": "深渊序曲",
+  "start_node": "ovt_briefing",
+  "nodes": [
+    {
+      "id": "ovt_briefing",
+      "type": "event",
+      "title": "开场简报",
+      "text": "匿名举报信：《深渊序曲》的歌词里混着虚潮祷言的变奏。剧院老板说举报者疯了——你见过虚潮，知道疯子不会写得这么工整。\n\n边境歌剧院「共鸣宫」今晚首演。你的邀请函，正好是两张。",
+      "choices": [
+        { "label": "赴约", "next": "ovt_foyer" }
+      ]
+    },
+    {
+      "id": "ovt_foyer",
+      "type": "event",
+      "title": "前厅",
+      "text": "首演夜，衣香鬓影。水晶灯下，所有人的笑容都标准得像排练过。你的邀请函可以走两条路：观众席，或者后台。",
+      "choices": [
+        {
+          "label": "A. 观察观众",
+          "next": "ovt_act1",
+          "outcome": { "intel": 10, "reveal_intent": true }
+        },
+        {
+          "label": "B. 潜入后台",
+          "next": "ovt_act1",
+          "outcome": { "flags": ["ovt_backstage"] }
+        }
+      ]
+    },
+    {
+      "id": "ovt_act1",
+      "type": "battle",
+      "title": "第一幕 · 合唱团拦路",
+      "text": "走廊里，合唱团正在「排练」——他们堵着门，齐声唱着序曲里没有的段落。",
+      "enemies": [
+        { "id": "void_cultist", "count": 2 }
+      ],
+      "next": "ovt_score"
+    },
+    {
+      "id": "ovt_score",
+      "type": "event",
+      "title": "后台 · 总谱",
+      "text": "谱架上摊着《深渊序曲》的总谱。第三幕的旋律里，确实藏着一串祷言的变奏，谱面被擦拭得很干净——但夹层里露出一角纸边。",
+      "choices": [
+        {
+          "label": "A. 翻查总谱",
+          "next": "ovt_act3",
+          "outcome": { "evidence": 2, "flags": ["ovt_ledger"] }
+        },
+        {
+          "label": "B. 只检查舞台机关",
+          "next": "ovt_act3",
+          "outcome": { "intel": 15 }
+        },
+        {
+          "label": "C. 原样放回",
+          "next": "ovt_act3",
+          "outcome": { "faith": 5 }
+        }
+      ]
+    },
+    {
+      "id": "ovt_act3",
+      "type": "event",
+      "title": "第三幕 · 抉择",
+      "text": "舞台上的首席女高音张开双臂，观众席开始跟着哼唱。你只剩一次行动的机会。",
+      "choices": [
+        {
+          "label": "A. 强攻断演",
+          "next": "ovt_fight",
+          "flavor": "你冲上台。歌声断线的瞬间，所有演员同时回头——他们的眼睛是完整的，但你看得出，有什么东西正在离开。"
+        },
+        {
+          "label": "B. 让演出完成",
+          "next": "ovt_ending",
+          "outcome": { "corruption_delta": 8 },
+          "flavor": "你没有动。最后一个音符落下，观众席爆发出掌声——那掌声整齐得像一个词。"
+        },
+        {
+          "label": "C. 关闭共鸣核心",
+          "next": "ovt_ending",
+          "outcome": { "evidence": 2, "flags": ["ovt_core"] },
+          "flavor": "你摸进机关台，切断核心。灯光闪了一下，歌声停了——你暴露了，但演出没有完成。"
+        }
+      ]
+    },
+    {
+      "id": "ovt_fight",
+      "type": "battle",
+      "title": "决战 · 首席歌唱家",
+      "text": "首席女高音走下舞台，向你走来。她的嘴还在动——唱着你听不懂的调子。",
+      "enemies": [
+        { "id": "choir_master", "count": 1 }
+      ],
+      "next": "ovt_ending"
+    },
+    {
+      "id": "ovt_ending",
+      "type": "ending",
+      "title": "结局",
+      "variants": [
+        {
+          "title": "掌声雷动",
+          "corruption_min": 8,
+          "text": "演出圆满成功。三天后，全城都在哼同一段旋律。\n\n你站在剧院门口，听出了歌词里的祷言。你听了很久，发现自己没有起鸡皮疙瘩。"
+        },
+        {
+          "title": "帷幕落下",
+          "flag": "ovt_ledger",
+          "evidence_min": 3,
+          "text": "你打断了演出。演员们醒过来，不知道发生了什么，只有首席女高音坐在台上哭。\n\n那张调拨单在你口袋里——抬头是空白的，一角暗红火漆。你没告诉任何人它像什么。"
+        },
+        {
+          "title": "后台的灯",
+          "flag": "ovt_backstage",
+          "text": "你从机关台退场时，借着火光看清了夹层里那张旧票根——日期是三十年前，同一场戏。\n\n三十年前，有人也站在你现在的位置。"
+        },
+        {
+          "title": "散场",
+          "default": true,
+          "text": "演出结束了，城市还在呼吸。你写完报告，把「祷言变奏」四个字圈出来，又划掉。\n\n有些旋律，不写进报告比较安全。"
+        }
+      ]
+    }
+  ]
+}

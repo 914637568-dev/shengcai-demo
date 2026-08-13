@@ -137,10 +137,10 @@ func _test_flow_twin_icon() -> void:
 	_expect(_story_state.evidence == 4, "私藏后证据为 4")
 	_expect(_run_state.corruption == 6, "私藏后腐化为 6（-2 +8）")
 	_expect(_story_state.flags.get("village_alive", false), "村民存活标记")
-	# 走到结局：先审执法记录 + 私藏 → 真相与废墟
+	# 走到结局：先审执法记录 + 私藏 → 发现圣像夹层（隐藏线索结局）
 	_expect(_story_state.go_to("n5_ending"), "跳转到结局节点")
 	var variant: Dictionary = _story_state.pick_variant(_story_state.get_current_node())
-	_expect(str(variant.get("title", "")) == "真相与废墟", "私藏（低腐化）进入「真相与废墟」")
+	_expect(str(variant.get("title", "")) == "夹层", "私藏圣像进入「夹层」隐藏线索结局")
 
 func _test_ending_variants() -> void:
 	print("-- 结局条件匹配")

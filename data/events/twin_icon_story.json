@@ -65,7 +65,7 @@
         {
           "label": "B. 私藏圣像",
           "next": "n4b_choir",
-          "outcome": { "evidence": 3, "corruption_delta": 8, "flags": ["icon_hidden", "village_alive"] },
+          "outcome": { "evidence": 3, "corruption_delta": 8, "flags": ["icon_hidden", "village_alive", "icon_lining"] },
           "flavor": "你把它裹进斗篷。圣像贴着胸口发烫，像一颗还在跳动的、被污染的心脏。"
         },
         {
@@ -99,6 +99,11 @@
       "type": "ending",
       "title": "结局",
       "variants": [
+        {
+          "title": "夹层",
+          "flag": "icon_lining",
+          "text": "私藏的圣像，底座夹层里滑出一张旧信笺。抬头是空白的，只有一角暗红火漆。\n\n你把信笺和圣像一起收好——有些东西，适合在没人的时候看。"
+        },
         {
           "title": "深夜",
           "corruption_min": 8,

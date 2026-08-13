@@ -32,9 +32,9 @@ func _on_lighthouse_story_pressed() -> void:
 func _on_twin_icon_story_pressed() -> void:
 	_start_story("twin_icon_story")
 
-## 完整剧情入口：卡组选择 → 《静默灯塔》 → 《双面圣像》
+## 完整剧情入口：卡组选择 → 灯塔与圣像 → 深渊序曲 → 第七牢房 → 静默哨站（灰冠档案）
 func _on_full_story_pressed() -> void:
-	_start_story("judgement_chain")
+	_start_story("grey_crown_archive")
 
 func _start_story(story_id: String) -> void:
 	# 完整剧情从"卡组选择"节点决定卡组；独立单章默认机制演示卡组

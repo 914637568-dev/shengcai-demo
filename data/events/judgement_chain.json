@@ -144,7 +144,13 @@
       "text": "战斗结束后，你从控制台上取下那枚旧徽章。徽章背面刻着一组坐标，指向一颗叫「灰烬礼拜堂」的边陲殖民地。\n\n圣裁局的回信比想象中来得更快——不是嘉奖，是新的命令：那里有另一枚同样的暗记，和一场正在发酵的教派指控。\n\n静默灯塔的事，还没有结束。",
       "image": "res://assets/art/story/lt_epilogue.png",
       "choices": [
-        { "label": "前往灰烬礼拜堂", "next": "icon_briefing" }
+        { "label": "前往灰烬礼拜堂", "next": "icon_briefing" },
+        {
+          "label": "检视仪式残留",
+          "next": "icon_briefing",
+          "outcome": { "flags": ["lt_choir_relic"] },
+          "flavor": "你在合唱者倒下的位置，摸到一枚纹样陌生的旧徽记——不是圣裁局的制式。它贴着你的掌心，像还在发烫。"
+        }
       ]
     },
     {
@@ -212,7 +218,7 @@
         {
           "label": "B. 私藏圣像",
           "next": "icon_choir_battle",
-          "outcome": { "evidence": 3, "corruption_delta": 8, "add_curse": "void_whisper", "add_card": "blood_oath_contract", "flags": ["icon_hidden", "village_alive"] },
+          "outcome": { "evidence": 3, "corruption_delta": 8, "add_curse": "void_whisper", "add_card": "blood_oath_contract", "flags": ["icon_hidden", "village_alive", "icon_lining"] },
           "flavor": "你把它裹进斗篷。圣像贴着胸口发烫，像一颗还在跳动的、被污染的心脏。"
         },
         {
@@ -246,6 +252,12 @@
       "type": "ending",
       "title": "最终结局",
       "variants": [
+        {
+          "title": "夹层",
+          "flag": "icon_lining",
+          "image": "res://assets/art/story/icon_ending_night.png",
+          "text": "私藏的圣像，底座夹层里滑出一张旧信笺。抬头是空白的，只有一角暗红火漆。\n\n你把信笺和圣像一起收好——有些东西，适合在没人的时候看。"
+        },
         {
           "title": "深夜",
           "flag": "choir_let_continue",

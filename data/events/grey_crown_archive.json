@@ -1,0 +1,845 @@
+{
+  "id": "grey_crown_archive",
+  "nodes": [
+    {
+      "choices": [
+        {
+          "label": "翻开卷宗",
+          "next": "n0_deck_choice"
+        }
+      ],
+      "id": "n0_prologue",
+      "image": "res://assets/art/story/deck_choice.png",
+      "skip_reward": true,
+      "text": "你叫不出自己的名字——至少档案上是这么写的。你是圣裁局的新人圣裁官，三个月前从训练营毕业，桌上堆着没人愿意接的旧案。\n\n今天早晨，一份求救信号落在你桌上：边境星环港「静默灯塔」，船员们在唱歌，排队去修引擎。信号末尾压着半枚旧圣裁局暗记。\n\n卷宗最底下压着一份任命书，和一行手写的批注：别多管闲事。",
+      "title": "序章 · 新人的卷宗",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "flavor": "你收起杂念，选择以信仰与连击为剑——纯净之路，容不下杂质。",
+          "label": "纯净连击 · 奇迹流",
+          "next": "lt_briefing",
+          "outcome": {
+            "corruption_delta": 0.0,
+            "deck_id": "pure_miracle"
+          }
+        },
+        {
+          "flavor": "你松开剑穗，选择以血与代价为薪——腐化之路，来者不拒。",
+          "label": "腐化数值 · 战斗爽流",
+          "next": "lt_briefing",
+          "outcome": {
+            "corruption_delta": 10.0,
+            "deck_id": "corruption_onslaught"
+          }
+        }
+      ],
+      "id": "n0_deck_choice",
+      "image": "res://assets/art/story/deck_choice.png",
+      "skip_reward": true,
+      "text": "出发前，选择你的作战卡组：\n\n◆ 纯净连击 · 奇迹流——不靠蛮力，靠连击与信仰。牌越连越多，链越打越长，把每回合都烧成一场祈祷。\n\n◆ 腐化数值 · 战斗爽流——以血换力，以伤换伤。数值简单粗暴，代价是血线像过山车。",
+      "title": "卡组选择",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "label": "接受任务，启程",
+          "next": "lt_harbor"
+        }
+      ],
+      "id": "lt_briefing",
+      "image": "res://assets/art/story/lt_briefing.png",
+      "text": "圣裁局转来一段来自边境星环港「静默灯塔」的求救信号：\n\n「舵手室在唱歌，我们排队去修引擎。」\n\n信号末尾压着半个旧圣裁局暗记。指令只有一句：找到暗记的来源，把结果带回来。别多管闲事。",
+      "title": "第一章 · 开场简报",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "flavor": "日志终端在黑暗中亮起。最后的记录被人用圣裁局暗码封存——有人故意把整艘船引向那首歌。你记下了暗码的指向。",
+          "label": "A. 查阅港务日志",
+          "next": "lt_requiem_battle",
+          "outcome": {
+            "intel": 15.0,
+            "reveal_intent": true
+          }
+        },
+        {
+          "flavor": "你没有碰那台终端。弹夹上膛，脚步碾过七双折返的脚印，停靠区在你身后彻底安静下来。",
+          "label": "B. 直接清空停靠区",
+          "next": "lt_requiem_battle",
+          "outcome": {
+            "opening_block": 8.0
+          }
+        }
+      ],
+      "id": "lt_harbor",
+      "image": "res://assets/art/story/lt_harbor.png",
+      "text": "停靠区没有尸体，只有七双朝不同方向迈出又折返的脚印。日志终端上最后一条记录：\n\n「他们说要修引擎。他们唱的是引擎的歌。」",
+      "title": "静默的港务局",
+      "type": "event"
+    },
+    {
+      "enemies": [
+        {
+          "count": 2.0,
+          "id": "void_cultist"
+        }
+      ],
+      "id": "lt_requiem_battle",
+      "next": "lt_survivor",
+      "title": "船员的安魂曲",
+      "type": "battle"
+    },
+    {
+      "choices": [
+        {
+          "flavor": "她握住你的手，腕上旧疤像一枚潮汐印记。你把她带离货舱——有些债，得先记下，再当面偿还。",
+          "label": "A. 带她走",
+          "next": "lt_threshold_battle",
+          "outcome": {
+            "flags": [
+              "vila_trust"
+            ]
+          }
+        },
+        {
+          "flavor": "你翻过冷冻柜与货箱，找到几份藏得很深的记录。再回头时，女孩看你的眼神已经变了。",
+          "label": "B. 先搜货物再决定",
+          "next": "lt_threshold_battle",
+          "outcome": {
+            "corruption_delta": 3.0,
+            "evidence": 2.0,
+            "flags": [
+              "vila_hates"
+            ]
+          }
+        }
+      ],
+      "id": "lt_survivor",
+      "image": "res://assets/art/story/lt_survivor.png",
+      "text": "货舱深处，一个女孩蜷在冷冻柜里，皮肤苍白，手腕有虚潮标记的旧疤。她说她叫薇拉，说船员们「听到舵手室在唱歌，就排队去修引擎了」。她请求你带她走。",
+      "title": "货舱里的幸存者",
+      "type": "event"
+    },
+    {
+      "enemies": [
+        {
+          "count": 1.0,
+          "id": "poison_blade_hunter"
+        },
+        {
+          "count": 1.0,
+          "id": "void_cultist"
+        }
+      ],
+      "id": "lt_threshold_battle",
+      "next": "lt_choir",
+      "title": "舵手室门前",
+      "type": "battle"
+    },
+    {
+      "choices": [
+        {
+          "flavor": "你打断了合唱。歌声断线的瞬间，所有船员同时回头看向你——仪式中止，证据留在控制台上。",
+          "label": "A. 打断合唱",
+          "next": "lt_final_battle",
+          "outcome": {
+            "evidence": 3.0
+          }
+        },
+        {
+          "flavor": "你没有动。歌声走完最后一个音符，船舱静得能听见心跳。你知道，仪式已经完成了。",
+          "label": "B. 让合唱完成",
+          "next": "lt_final_battle",
+          "outcome": {
+            "corruption_delta": 5.0,
+            "flags": [
+              "choir_let_continue",
+              "boss_buff"
+            ],
+            "intel": 10.0
+          }
+        }
+      ],
+      "id": "lt_choir",
+      "image": "res://assets/art/story/lt_choir.png",
+      "text": "舵手室里，船员的「尸体」整齐站在操控台前合唱——不是邪教，是某种共生仪式。你明白了：信号不是求救，是邀请。控制台上放着一枚旧圣裁局徽章。",
+      "title": "舵手室的歌",
+      "type": "event"
+    },
+    {
+      "enemies": [
+        {
+          "count": 1.0,
+          "id": "void_tide_bishop"
+        }
+      ],
+      "id": "lt_final_battle",
+      "next": "lt_epilogue",
+      "title": "决战：舵手室",
+      "type": "battle"
+    },
+    {
+      "choices": [
+        {
+          "label": "前往灰烬礼拜堂",
+          "next": "icon_briefing"
+        },
+        {
+          "flavor": "你在合唱者倒下的位置，摸到一枚纹样陌生的旧徽记——不是圣裁局的制式。它贴着你的掌心，像还在发烫。",
+          "label": "检视仪式残留",
+          "next": "icon_briefing",
+          "outcome": {
+            "evidence": 1,
+            "flags": [
+              "lt_choir_relic"
+            ]
+          }
+        }
+      ],
+      "id": "lt_epilogue",
+      "image": "res://assets/art/story/lt_epilogue.png",
+      "text": "战斗结束后，你从控制台上取下那枚旧徽章。徽章背面刻着一组坐标，指向一颗叫「灰烬礼拜堂」的边陲殖民地。\n\n圣裁局的回信比想象中来得更快——不是嘉奖，是新的命令：那里有另一枚同样的暗记，和一场正在发酵的教派指控。\n\n静默灯塔的事，还没有结束。",
+      "title": "第一章 · 尾声",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "label": "进入调查",
+          "next": "icon_fork"
+        }
+      ],
+      "id": "icon_briefing",
+      "image": "res://assets/art/story/icon_briefing.png",
+      "text": "边陲殖民地「灰烬礼拜堂」爆发教派指控。治安官报告：全村崇拜虚潮圣像。逃出来的村民却说：执法队把真圣像换成了伪造的虚潮标记，栽赃整村，为了底下的矿脉。\n\n你只有一次圣裁局授权的调查窗口。",
+      "title": "第二章 · 开场简报",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "flavor": "执法记录滴水不漏——太干净了，干净得像一份提前写好的证词。你把它收进口袋。",
+          "label": "A. 先审执法记录",
+          "next": "icon_order_battle",
+          "outcome": {
+            "corruption_delta": -2.0,
+            "evidence": 1.0,
+            "flags": [
+              "route_order"
+            ]
+          }
+        },
+        {
+          "flavor": "录音里只有矿脉爆破的闷响，和一声被压下去的呼救。你把那段声音听完，才放下。",
+          "label": "B. 先听录音",
+          "next": "icon_night_battle",
+          "outcome": {
+            "evidence": 1.0,
+            "flags": [
+              "route_trust"
+            ]
+          }
+        }
+      ],
+      "id": "icon_fork",
+      "image": "res://assets/art/story/icon_fork.png",
+      "text": "进村前，两个信使同时找到你——治安官的机侍递上执法记录，村民的女孩递来一段录音。",
+      "title": "岔路",
+      "type": "event"
+    },
+    {
+      "enemies": [
+        {
+          "count": 2.0,
+          "id": "void_cultist"
+        }
+      ],
+      "id": "icon_order_battle",
+      "next": "icon_icon",
+      "title": "秩序的代价",
+      "type": "battle"
+    },
+    {
+      "enemies": [
+        {
+          "count": 1.0,
+          "id": "poison_blade_hunter"
+        }
+      ],
+      "id": "icon_night_battle",
+      "next": "icon_icon",
+      "title": "黑夜里的脚步",
+      "type": "battle"
+    },
+    {
+      "choices": [
+        {
+          "flavor": "圣像在火中裂成两半，露出被替换过的内芯。你烧掉了答案，也烧掉了问题。",
+          "label": "A. 烧掉圣像",
+          "next": "icon_warden_battle",
+          "outcome": {
+            "corruption_delta": -5.0,
+            "evidence": -2.0,
+            "faith": 15.0,
+            "flags": [
+              "icon_burned"
+            ]
+          }
+        },
+        {
+          "flavor": "你把它裹进斗篷。圣像贴着胸口发烫，像一颗还在跳动的、被污染的心脏。",
+          "label": "B. 私藏圣像",
+          "next": "icon_choir_battle",
+          "outcome": {
+            "add_card": "blood_oath_contract",
+            "add_curse": "void_whisper",
+            "corruption_delta": 8.0,
+            "evidence": 3.0,
+            "flags": [
+              "icon_hidden",
+              "village_alive",
+              "icon_lining"
+            ]
+          }
+        },
+        {
+          "flavor": "你把圣像交出去。交接的瞬间，你看见治安官的眼睛亮了一下——太快了，快得不像意外。",
+          "label": "C. 转交圣裁局",
+          "next": "icon_choir_battle",
+          "outcome": {
+            "corruption_delta": -5.0,
+            "flags": [
+              "icon_turned_in"
+            ],
+            "influence": 20.0
+          }
+        }
+      ],
+      "id": "icon_icon",
+      "image": "res://assets/art/story/icon_icon.png",
+      "text": "礼拜堂地下找到圣像。它一面是四十年的守护铭文，另一面浮雕着潮汐吞舟。治安官站在门口等你交出来。",
+      "title": "圣像的两张脸",
+      "type": "event"
+    },
+    {
+      "enemies": [
+        {
+          "count": 1.0,
+          "id": "iron_mask_warden"
+        }
+      ],
+      "id": "icon_warden_battle",
+      "next": "gc_epilogue_1",
+      "title": "决战：铁面执刑官",
+      "type": "battle"
+    },
+    {
+      "enemies": [
+        {
+          "count": 1.0,
+          "id": "choir_master"
+        }
+      ],
+      "id": "icon_choir_battle",
+      "next": "gc_epilogue_1",
+      "title": "决战：唱诗班主",
+      "type": "battle"
+    },
+    {
+      "choices": [
+        {
+          "label": "赴约",
+          "next": "ovt_foyer"
+        }
+      ],
+      "id": "ovt_briefing",
+      "text": "匿名举报信：《深渊序曲》的歌词里混着虚潮祷言的变奏。剧院老板说举报者疯了——你见过虚潮，知道疯子不会写得这么工整。\n\n边境歌剧院「共鸣宫」今晚首演。你的邀请函，正好是两张。",
+      "title": "开场简报",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "label": "A. 观察观众",
+          "next": "ovt_act1",
+          "outcome": {
+            "intel": 10.0,
+            "reveal_intent": true
+          }
+        },
+        {
+          "label": "B. 潜入后台",
+          "next": "ovt_act1",
+          "outcome": {
+            "flags": [
+              "ovt_backstage"
+            ]
+          }
+        }
+      ],
+      "id": "ovt_foyer",
+      "text": "首演夜，衣香鬓影。水晶灯下，所有人的笑容都标准得像排练过。你的邀请函可以走两条路：观众席，或者后台。",
+      "title": "前厅",
+      "type": "event"
+    },
+    {
+      "enemies": [
+        {
+          "count": 2.0,
+          "id": "void_cultist"
+        }
+      ],
+      "id": "ovt_act1",
+      "next": "ovt_score",
+      "text": "走廊里，合唱团正在「排练」——他们堵着门，齐声唱着序曲里没有的段落。",
+      "title": "第一幕 · 合唱团拦路",
+      "type": "battle"
+    },
+    {
+      "choices": [
+        {
+          "label": "A. 翻查总谱",
+          "next": "ovt_act3",
+          "outcome": {
+            "evidence": 2.0,
+            "flags": [
+              "ovt_ledger"
+            ]
+          }
+        },
+        {
+          "label": "B. 只检查舞台机关",
+          "next": "ovt_act3",
+          "outcome": {
+            "intel": 15.0
+          }
+        },
+        {
+          "label": "C. 原样放回",
+          "next": "ovt_act3",
+          "outcome": {
+            "faith": 5.0
+          }
+        }
+      ],
+      "id": "ovt_score",
+      "text": "谱架上摊着《深渊序曲》的总谱。第三幕的旋律里，确实藏着一串祷言的变奏，谱面被擦拭得很干净——但夹层里露出一角纸边。",
+      "title": "后台 · 总谱",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "flavor": "你冲上台。歌声断线的瞬间，所有演员同时回头——他们的眼睛是完整的，但你看得出，有什么东西正在离开。",
+          "label": "A. 强攻断演",
+          "next": "ovt_fight"
+        },
+        {
+          "flavor": "你没有动。最后一个音符落下，观众席爆发出掌声——那掌声整齐得像一个词。",
+          "label": "B. 让演出完成",
+          "next": "gc_epilogue_2",
+          "outcome": {
+            "corruption_delta": 8.0
+          }
+        },
+        {
+          "flavor": "你摸进机关台，切断核心。灯光闪了一下，歌声停了——你暴露了，但演出没有完成。",
+          "label": "C. 关闭共鸣核心",
+          "next": "gc_epilogue_2",
+          "outcome": {
+            "evidence": 2.0,
+            "flags": [
+              "ovt_core"
+            ]
+          }
+        }
+      ],
+      "id": "ovt_act3",
+      "text": "舞台上的首席女高音张开双臂，观众席开始跟着哼唱。你只剩一次行动的机会。",
+      "title": "第三幕 · 抉择",
+      "type": "event"
+    },
+    {
+      "enemies": [
+        {
+          "count": 1.0,
+          "id": "choir_master"
+        }
+      ],
+      "id": "ovt_fight",
+      "next": "gc_epilogue_2",
+      "text": "首席女高音走下舞台，向你走来。她的嘴还在动——唱着你听不懂的调子。",
+      "title": "决战 · 首席歌唱家",
+      "type": "battle"
+    },
+    {
+      "choices": [
+        {
+          "label": "启程",
+          "next": "cel_crash"
+        }
+      ],
+      "id": "cel_briefing",
+      "text": "随行文件写得很干净：卡恩，虚潮教团联络官，证据确凿，判词已拟。你只需要把他活着送到。\n\n第七牢房的门开了，他抬起头——比你想象中平静。",
+      "title": "押送令",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "label": "A. 重新铐紧他",
+          "next": "cel_night"
+        },
+        {
+          "label": "B. 假装没看见",
+          "next": "cel_night",
+          "outcome": {
+            "flags": [
+              "karn_slack"
+            ]
+          }
+        }
+      ],
+      "id": "cel_crash",
+      "text": "撞击后，押送舰断成两截。卡恩的镣铐接口松了一枚。四下无人，只有你们两个，和一望无际的沙丘。",
+      "title": "坠毁",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "label": "A. 听他说完",
+          "next": "cel_wreck",
+          "outcome": {
+            "evidence": 1,
+            "flags": [
+              "karn_brand"
+            ],
+            "intel": 10.0
+          }
+        },
+        {
+          "label": "B. 捂住耳朵，相信卷宗",
+          "next": "cel_wreck",
+          "outcome": {
+            "faith": 5.0
+          }
+        }
+      ],
+      "id": "cel_night",
+      "text": "篝火旁，卡恩讲起他的过去：他说他的上线从不露面，代号只有两个字。他卷起袖子，给你看手腕内侧一枚旧烙印——你不认识那个纹样，但觉得它像某枚印章的一角。",
+      "title": "长夜",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "label": "A. 收好补给箱，作为证据",
+          "next": "cel_choice",
+          "outcome": {
+            "evidence": 2.0
+          }
+        },
+        {
+          "label": "B. 把箱子踢进沙里",
+          "next": "cel_choice",
+          "outcome": {
+            "flags": [
+              "karn_believe"
+            ]
+          }
+        }
+      ],
+      "id": "cel_wreck",
+      "text": "你在货舱里发现一箱虚潮补给品——教团的标准配给，日期就在卡恩「叛变」之后。",
+      "title": "残骸",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "flavor": "你解开镣铐。他消失在沙丘后，一次都没有回头。风很快抹平了他的脚印。",
+          "label": "A. 放他走",
+          "next": "gc_epilogue_3",
+          "outcome": {
+            "flags": [
+              "karn_released"
+            ]
+          }
+        },
+        {
+          "label": "B. 完成押送",
+          "next": "gc_epilogue_3"
+        },
+        {
+          "flavor": "你烧掉制服，走进沙漠。你成了逃犯——但你至少能亲眼看到证据。",
+          "label": "C. 跟他一起走",
+          "next": "gc_epilogue_3",
+          "outcome": {
+            "corruption_delta": 5.0,
+            "flags": [
+              "karn_together"
+            ]
+          }
+        }
+      ],
+      "id": "cel_choice",
+      "text": "圣裁局的船六小时后到。卡恩站在残骸边缘：放我走，证据会面世；送我回去，证据会和我一起消失。\n\n沙丘在他的影子后面无限延伸。",
+      "title": "救援信号",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "label": "出发",
+          "next": "out_ruins"
+        }
+      ],
+      "id": "out_briefing",
+      "text": "曙光-7 全员牺牲，疑似虚潮突袭。命令很简单：收尸、取证、写报告。\n\n命令没有提「活口」。",
+      "title": "收尸令",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "label": "A. 逐一取证",
+          "next": "out_cleaners",
+          "outcome": {
+            "evidence": 2.0
+          }
+        },
+        {
+          "label": "B. 先找幸存者",
+          "next": "out_cleaners",
+          "outcome": {
+            "intel": 10.0
+          }
+        }
+      ],
+      "id": "out_ruins",
+      "text": "尸体排列整齐，像一次检阅。弹药箱的朝向、警戒位的空缺——这不像突袭，像一次处决。",
+      "title": "废墟",
+      "type": "event"
+    },
+    {
+      "enemies": [
+        {
+          "count": 2.0,
+          "id": "void_cultist"
+        }
+      ],
+      "id": "out_cleaners",
+      "next": "out_terminal",
+      "text": "废墟深处，有人正在「打扫」——把尸体拖回掩体，把弹壳捡走。他们不是虚潮的人。",
+      "title": "打扫者",
+      "type": "battle"
+    },
+    {
+      "choices": [
+        {
+          "label": "A. 导出记录",
+          "next": "out_commander",
+          "outcome": {
+            "evidence": 3.0,
+            "flags": [
+              "out_signature"
+            ]
+          }
+        },
+        {
+          "label": "B. 只看一眼，然后删掉",
+          "next": "out_commander",
+          "outcome": {
+            "faith": 5.0
+          }
+        }
+      ],
+      "id": "out_terminal",
+      "text": "终端还在供电。记录显示：坐标泄露前六小时，有一通总部加密长途；签发人栏是空白的，只有一串编号。\n\n同一天，还有一份调阅记录——来自你根本无权访问的部门。",
+      "title": "加密终端",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "flavor": "枪响后，你翻他的档案——家人一栏是空的。他没有家人。他说谎了，还是档案被改过？",
+          "label": "A. 当场处决",
+          "next": "out_cleanup",
+          "outcome": {
+            "evidence": 2.0,
+            "flags": [
+              "out_executed"
+            ]
+          }
+        },
+        {
+          "label": "B. 带走受审",
+          "next": "out_cleanup",
+          "outcome": {
+            "flags": [
+              "out_tried"
+            ]
+          }
+        },
+        {
+          "flavor": "报告写「指挥官阵亡」。他从此不存在——你也一样，从此多了一个没法入睡的理由。",
+          "label": "C. 伪造死亡",
+          "next": "out_cleanup",
+          "outcome": {
+            "corruption_delta": 5.0,
+            "flags": [
+              "out_hidden"
+            ]
+          }
+        }
+      ],
+      "id": "out_commander",
+      "text": "雷恩跪在指挥室里，没有跑。他说坐标是他「上报」的——为了换家人的命。他说「上面的人」保证不会死人。\n\n他抬起头：「给我个痛快，或者把我带回去受审。别让我活着落到他们手里。」",
+      "title": "指挥官",
+      "type": "event"
+    },
+    {
+      "enemies": [
+        {
+          "count": 1.0,
+          "id": "poison_blade_hunter"
+        },
+        {
+          "count": 1.0,
+          "id": "void_cultist"
+        }
+      ],
+      "id": "out_cleanup",
+      "next": "gc_epilogue_4",
+      "text": "总部的「清洁队」到了。他们的任务是「确认无活口」。\n\n他们的出现本身，就是答案。",
+      "title": "清洁队",
+      "type": "battle"
+    },
+    {
+      "choices": [
+        {
+          "flavor": "你给牛皮纸袋写上一个代号。袋口没有署名——暂时没有。",
+          "label": "归档，接受新任务",
+          "next": "gc_bridge_1"
+        }
+      ],
+      "id": "gc_epilogue_1",
+      "text": "灰烬礼拜堂的事到此为止。你从舵手室带回的徽记、从圣像夹层滑出的信笺，你各留下一件，用布包好。\n\n治安官目送你离开，眼神像在清点货物。",
+      "title": "圣像章 · 归档",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "flavor": "歌剧院「共鸣宫」今晚首演。邀请函是两张。",
+          "label": "翻开下一案卷",
+          "next": "ovt_briefing"
+        }
+      ],
+      "id": "gc_bridge_1",
+      "text": "你的私人档案柜里多了一个牛皮纸袋，代号：灰冠。\n\n里面现在有两件东西——一枚纹样陌生的旧徽记，一张空白抬头的信笺。它们来自两桩互不相干的案子。\n\n圣裁局的新案卷，和它们放在一起。",
+      "title": "灰冠档案 · 壹",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "flavor": "调拨单的抬头是空白的，一角暗红火漆。",
+          "label": "归档",
+          "next": "gc_bridge_2"
+        }
+      ],
+      "id": "gc_epilogue_2",
+      "text": "《深渊序曲》的夜晚结束了——无论以哪种方式。散场后的后台很安静，你从总谱夹层里取出的那张调拨单，也进了牛皮纸袋。",
+      "title": "歌剧院 · 谢幕",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "flavor": "第七牢房的门开了。卡恩抬起头，比你想象中平静。",
+          "label": "翻开下一案卷",
+          "next": "cel_briefing"
+        }
+      ],
+      "id": "gc_bridge_2",
+      "text": "袋子里现在有三件东西。你借着灯看那张调拨单——上面的火漆，和信笺上那枚，是同一种红。\n\n你没有证据，但你开始觉得这不是巧合。圣裁局的新命令摆在案头：一名通敌者正在押送途中。",
+      "title": "灰冠档案 · 贰",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "flavor": "你在档案边缘写下那串编号。写完后，又把它划掉了。",
+          "label": "归档",
+          "next": "gc_bridge_3"
+        }
+      ],
+      "id": "gc_epilogue_3",
+      "text": "卡恩的事，按你的方式结束了。荒漠的风替你处理了大部分痕迹。\n\n你记得那条烙印的纹样——和火漆、信笺，是同一种语言。",
+      "title": "押送 · 结案",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "flavor": "废墟里，有人正在打扫。",
+          "label": "翻开最后一案卷",
+          "next": "out_briefing"
+        }
+      ],
+      "id": "gc_bridge_3",
+      "text": "袋子越来越沉。第七牢房的编号、腕上的烙印、空白的签发人……它们彼此不认识，却指向同一个方向。\n\n最后一份案卷已经送达：边境哨站「曙光-7」失联。收尸、取证、写报告。命令没有提「活口」。",
+      "title": "灰冠档案 · 叁",
+      "type": "event"
+    },
+    {
+      "choices": [
+        {
+          "flavor": "档案柜的锁落下的声音，比枪声轻。",
+          "label": "合上档案",
+          "next": "gc_finale"
+        }
+      ],
+      "id": "gc_epilogue_4",
+      "text": "曙光-7 的事结束了。你写完报告，署上名，留了一页空白。\n\n雷恩最后那句话还在你耳边。你把它锁进牛皮纸袋，和另外几件东西放在一起。",
+      "title": "哨站 · 证词",
+      "type": "event"
+    },
+    {
+      "id": "gc_finale",
+      "title": "灰冠档案 · 终章",
+      "type": "ending",
+      "variants": [
+        {
+          "corruption_min": 15,
+          "text": "你发现自己正在成为档案的一部分。最近一份调拨单上，你的名字开始出现在「经办人」一栏。\n\n你合上牛皮纸袋，封条上写了两个字。写完后你才意识到——那是你第一次，写出灰冠的名字。",
+          "title": "灰冠的影子"
+        },
+        {
+          "evidence_min": 12,
+          "text": "你把几件东西并排放在灯下：一枚纹样陌生的徽记、一张空白抬头的信笺、一张抬头空白的调拨单、一串擦不掉的编号。\n\n火漆、烙印、签发人——它们指向同一个存在。你不知道 TA 的名字，不知道 TA 的脸。你只知道，从灯塔到哨站，每一步都有人替 TA 提前清扫。\n\n你把档案锁进保险柜。封条上，你写了两个字：灰冠。",
+          "title": "灰冠的轮廓"
+        },
+        {
+          "evidence_min": 6,
+          "text": "袋子里只有零星几件。你知道有一个大人物，却拼不出 TA 的形状。\n\n你写了结案报告，留了一页空白——那一页，写给未来某个还会翻开档案的自己。",
+          "title": "档案残缺"
+        },
+        {
+          "default": true,
+          "text": "袋子几乎空的。你合上档案，锁好。\n\n有些事不知道，也许是圣裁局对你的「保护」。你睡觉时总觉得有人在看你整理档案——第二天，袋子的位置似乎动过。",
+          "title": "一页空白"
+        }
+      ]
+    }
+  ],
+  "start_node": "n0_prologue",
+  "title": "灰冠档案"
+}

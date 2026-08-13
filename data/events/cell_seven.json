@@ -1,0 +1,115 @@
+{
+  "id": "cell_seven",
+  "title": "第七牢房",
+  "start_node": "cel_briefing",
+  "nodes": [
+    {
+      "id": "cel_briefing",
+      "type": "event",
+      "title": "押送令",
+      "text": "随行文件写得很干净：卡恩，虚潮教团联络官，证据确凿，判词已拟。你只需要把他活着送到。\n\n第七牢房的门开了，他抬起头——比你想象中平静。",
+      "choices": [
+        { "label": "启程", "next": "cel_crash" }
+      ]
+    },
+    {
+      "id": "cel_crash",
+      "type": "event",
+      "title": "坠毁",
+      "text": "撞击后，押送舰断成两截。卡恩的镣铐接口松了一枚。四下无人，只有你们两个，和一望无际的沙丘。",
+      "choices": [
+        {
+          "label": "A. 重新铐紧他",
+          "next": "cel_night"
+        },
+        {
+          "label": "B. 假装没看见",
+          "next": "cel_night",
+          "outcome": { "flags": ["karn_slack"] }
+        }
+      ]
+    },
+    {
+      "id": "cel_night",
+      "type": "event",
+      "title": "长夜",
+      "text": "篝火旁，卡恩讲起他的过去：他说他的上线从不露面，代号只有两个字。他卷起袖子，给你看手腕内侧一枚旧烙印——你不认识那个纹样，但觉得它像某枚印章的一角。",
+      "choices": [
+        {
+          "label": "A. 听他说完",
+          "next": "cel_wreck",
+          "outcome": { "intel": 10, "flags": ["karn_brand"] }
+        },
+        {
+          "label": "B. 捂住耳朵，相信卷宗",
+          "next": "cel_wreck",
+          "outcome": { "faith": 5 }
+        }
+      ]
+    },
+    {
+      "id": "cel_wreck",
+      "type": "event",
+      "title": "残骸",
+      "text": "你在货舱里发现一箱虚潮补给品——教团的标准配给，日期就在卡恩「叛变」之后。",
+      "choices": [
+        {
+          "label": "A. 收好补给箱，作为证据",
+          "next": "cel_choice",
+          "outcome": { "evidence": 2 }
+        },
+        {
+          "label": "B. 把箱子踢进沙里",
+          "next": "cel_choice",
+          "outcome": { "flags": ["karn_believe"] }
+        }
+      ]
+    },
+    {
+      "id": "cel_choice",
+      "type": "event",
+      "title": "救援信号",
+      "text": "圣裁局的船六小时后到。卡恩站在残骸边缘：放我走，证据会面世；送我回去，证据会和我一起消失。\n\n沙丘在他的影子后面无限延伸。",
+      "choices": [
+        {
+          "label": "A. 放他走",
+          "next": "cel_ending",
+          "outcome": { "flags": ["karn_released"] },
+          "flavor": "你解开镣铐。他消失在沙丘后，一次都没有回头。风很快抹平了他的脚印。"
+        },
+        {
+          "label": "B. 完成押送",
+          "next": "cel_ending"
+        },
+        {
+          "label": "C. 跟他一起走",
+          "next": "cel_ending",
+          "outcome": { "corruption_delta": 5, "flags": ["karn_together"] },
+          "flavor": "你烧掉制服，走进沙漠。你成了逃犯——但你至少能亲眼看到证据。"
+        }
+      ]
+    },
+    {
+      "id": "cel_ending",
+      "type": "ending",
+      "title": "结局",
+      "variants": [
+        {
+          "title": "无名的路",
+          "flag": "karn_together",
+          "text": "沙漠没有路标。你们走了很远，他一直没有解释那条烙印的来历。\n\n第七牢房的编号你记不清了，只记得是三个字符、两个数字——中间那个字符，你从没在档案里见过。"
+        },
+        {
+          "title": "路口",
+          "flag": "karn_released",
+          "text": "你站在原地，风把他的脚印吹平了。报告上你写「押送途中死亡」。\n\n你知道总部的档案系统会接受这个说法——它接受过更奇怪的说法。"
+        },
+        {
+          "title": "审判日",
+          "default": true,
+          "text": "卡恩在庭上一言不发，判词一字未改。你注意到他的卷宗编号是 7-灰-04。\n\n你没问，但记住了。"
+        }
+      ]
+    }
+  ]
+}

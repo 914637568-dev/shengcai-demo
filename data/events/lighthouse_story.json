@@ -106,6 +106,11 @@
       "title": "结局",
       "variants": [
         {
+          "title": "合唱的遗物",
+          "flag": "choir_let_continue",
+          "text": "你听完了舵手室的歌，也打赢了决战线。清点战场时，你从主教袍袖里摸到一枚纹样陌生的旧徽记——不是圣裁局的制式。\n\n你没有写进报告。"
+        },
+        {
           "title": "静默",
           "evidence_min": 5,
           "corruption_max": 20,
