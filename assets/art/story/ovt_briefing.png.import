@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bef6eewm32wtd"
-valid=false
+uid="uid://gr5yq81iefls"
+path="res://.godot/imported/ovt_briefing.png-e9e8297acb7d8631f2a60d2a926bfc66.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/art/story/ovt_briefing.png"
+dest_files=["res://.godot/imported/ovt_briefing.png-e9e8297acb7d8631f2a60d2a926bfc66.ctex"]
 
 [params]
 

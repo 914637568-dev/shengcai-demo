@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cjdty7g6tetjk"
-valid=false
+uid="uid://te2kx36cif7k"
+path="res://.godot/imported/ovt_foyer.png-98ec89ccef83281108e98597d431bdba.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/art/story/ovt_foyer.png"
+dest_files=["res://.godot/imported/ovt_foyer.png-98ec89ccef83281108e98597d431bdba.ctex"]
 
 [params]
 

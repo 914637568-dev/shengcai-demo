@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpk7c6qxsx4dy"
-valid=false
+uid="uid://ddyeu6d4mhm2e"
+path="res://.godot/imported/gc_epilogue_2.png-191c0d71e2bb309200737ded0ca080f8.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/art/story/gc_epilogue_2.png"
+dest_files=["res://.godot/imported/gc_epilogue_2.png-191c0d71e2bb309200737ded0ca080f8.ctex"]
 
 [params]
 

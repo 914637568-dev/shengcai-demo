@@ -30,6 +30,8 @@ var _pending_battle: Dictionary = {}
 var _battle_next_node: String = ""
 ## 卡牌奖励界面完成后要前往的节点（story_event 在弹出奖励前写入）
 var pending_next_node: String = ""
+## 事件奖励节流计数：每隔一个事件给一次卡牌奖励，避免每个事件都弹奖励。
+var _events_since_reward: int = 0
 
 ## 重置全部故事状态（回到主菜单 / 开始新故事时调用）
 func reset() -> void:
@@ -40,6 +42,7 @@ func reset() -> void:
 	_pending_battle.clear()
 	_battle_next_node = ""
 	pending_next_node = ""
+	_events_since_reward = 0
 	evidence = 0
 	intel = 0
 	influence = 0
@@ -96,6 +99,16 @@ func take_pending_next() -> String:
 	var nid := pending_next_node
 	pending_next_node = ""
 	return nid
+
+## 事件奖励节流：非 skip_reward 事件每两个给一次奖励。
+func should_offer_reward(is_eligible: bool) -> bool:
+	if not is_eligible:
+		return false
+	_events_since_reward += 1
+	if _events_since_reward >= 2:
+		_events_since_reward = 0
+		return true
+	return false
 
 ## 当前节点；无活动故事时返回空字典
 func get_current_node() -> Dictionary:

@@ -46,6 +46,9 @@ const DECK_NAMES := {
 	"corruption_onslaught": "基础卡组 · 腐化倾向",
 }
 
+## 隐藏线索类 flag：选项携带这些标记时高亮，提示玩家这是值得注意的细节。
+const CLUE_FLAGS: Array[String] = ["lt_choir_relic", "icon_lining", "karn_brand", "out_signature"]
+
 var _node: Dictionary = {}
 ## 后果弹窗确认后要前往的节点
 var _pending_next: String = ""
@@ -102,7 +105,41 @@ func _build_choices(choices: Array) -> void:
 		button.custom_minimum_size = Vector2(0, 46)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		button.pressed.connect(_on_choice_pressed.bind(choice))
+		if _is_clue_choice(choice):
+			_highlight_clue_button(button)
 		choices_box.add_child(button)
+
+## 判定选项是否携带隐藏线索标记
+func _is_clue_choice(choice: Dictionary) -> bool:
+	var flags: Array = choice.get("outcome", {}).get("flags", [])
+	for flag in flags:
+		if CLUE_FLAGS.has(str(flag)):
+			return true
+	return false
+
+## 隐藏线索选项：金色描边 + 金色文字 + 线索提示
+func _highlight_clue_button(button: Button) -> void:
+	button.text += "  · 线索"
+	button.add_theme_color_override("font_color", Color(0.98, 0.82, 0.32, 1))
+	button.add_theme_color_override("font_hover_color", Color(1.0, 0.9, 0.5, 1))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.16, 0.13, 0.05, 0.65)
+	sb.border_width_left = 2
+	sb.border_width_top = 2
+	sb.border_width_right = 2
+	sb.border_width_bottom = 2
+	sb.border_color = Color(0.85, 0.65, 0.2, 0.95)
+	sb.corner_radius_top_left = 6
+	sb.corner_radius_top_right = 6
+	sb.corner_radius_bottom_left = 6
+	sb.corner_radius_bottom_right = 6
+	sb.content_margin_left = 10
+	sb.content_margin_top = 6
+	sb.content_margin_right = 10
+	sb.content_margin_bottom = 6
+	button.add_theme_stylebox_override("normal", sb)
+	button.add_theme_stylebox_override("hover", sb)
+	button.add_theme_stylebox_override("pressed", sb)
 
 func _on_choice_pressed(choice: Dictionary) -> void:
 	var outcome: Dictionary = choice.get("outcome", {})
@@ -181,8 +218,10 @@ func _offer_reward_or_advance(next_id: String) -> void:
 	_go_to(next_id)
 
 func _should_offer_reward() -> bool:
-	# 数据驱动：节点声明 skip_reward=true 时（序章/卡组选择等流程节点）不弹卡牌奖励
-	return str(_node.get("type", "")) == "event" and not bool(_node.get("skip_reward", false))
+	# 数据驱动：节点声明 skip_reward=true 时（序章/卡组选择等流程节点）不弹卡牌奖励；
+	# 其余事件由 StoryState 节流为每隔一个事件给一次。
+	var eligible := str(_node.get("type", "")) == "event" and not bool(_node.get("skip_reward", false))
+	return StoryState.should_offer_reward(eligible)
 
 ## 把选项后果翻译成玩家可读的描述行；无任何可见后果时返回空数组
 func _describe_outcome(outcome: Dictionary) -> Array[String]:

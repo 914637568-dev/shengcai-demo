@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbwfwfd250ilw"
-valid=false
+uid="uid://cysqusxdjyp5l"
+path="res://.godot/imported/ovt_ending_applause.png-556a7749cc17c1562861c1d153a53e01.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/art/story/ovt_ending_applause.png"
+dest_files=["res://.godot/imported/ovt_ending_applause.png-556a7749cc17c1562861c1d153a53e01.ctex"]
 
 [params]
 

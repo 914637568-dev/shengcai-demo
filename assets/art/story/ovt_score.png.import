@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bw0dnw6qfo5aq"
-valid=false
+uid="uid://cscy8s5sa3qwf"
+path="res://.godot/imported/ovt_score.png-8cdf802bf21e540a6870d13c16ce85cb.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/art/story/ovt_score.png"
+dest_files=["res://.godot/imported/ovt_score.png-8cdf802bf21e540a6870d13c16ce85cb.ctex"]
 
 [params]
 
