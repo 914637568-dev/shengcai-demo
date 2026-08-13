@@ -445,7 +445,8 @@ func _refresh_hand() -> void:
 			if not effect_text.is_empty():
 				lines.append(effect_text)
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(150, 128)
+		# 卡面配图为 1024×1536（2:3），按钮按同比例适配，避免图片变形
+		button.custom_minimum_size = Vector2(100, 150)
 		button.text = "\n".join(lines)
 		_apply_card_art(button, card)
 		button.disabled = not _is_running or _hand_locked

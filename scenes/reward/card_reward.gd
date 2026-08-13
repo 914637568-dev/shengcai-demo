@@ -38,7 +38,8 @@ func _update_deck_size() -> void:
 func _build_combos() -> void:
 	for combo in _offer:
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(250, 200)
+		# 卡面配图为 1024×1536（2:3），按钮按同比例适配
+		button.custom_minimum_size = Vector2(180, 270)
 		button.text = _combo_text(combo)
 		_apply_combo_art(button, combo)
 		button.pressed.connect(_on_combo_pressed.bind(combo))
