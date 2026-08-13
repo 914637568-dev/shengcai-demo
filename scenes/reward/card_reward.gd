@@ -37,52 +37,71 @@ func _update_deck_size() -> void:
 
 func _build_combos() -> void:
 	for combo in _offer:
-		var button := Button.new()
-		# 卡面配图为 1024×1536（2:3），按钮按同比例适配
-		button.custom_minimum_size = Vector2(180, 270)
-		button.text = _combo_text(combo)
-		_apply_combo_art(button, combo)
-		button.pressed.connect(_on_combo_pressed.bind(combo))
-		# M11：右键查看卡牌详情，避免选完才知道效果
-		button.gui_input.connect(_on_combo_gui_input.bind(combo))
-		cards_box.add_child(button)
+		cards_box.add_child(_create_combo_card(combo))
 
-## 组合按钮背景：取组合第一张卡的卡面配图，文字保持可读
-func _apply_combo_art(button: Button, combo: Dictionary) -> void:
-	var combo_cards: Array = combo.get("cards", [])
-	if combo_cards.is_empty():
-		return
-	var card := CardDB.get_card(str(combo_cards[0]))
-	if card == null or card.art_path.is_empty() or not ResourceLoader.exists(card.art_path):
-		return
-	var sb := StyleBoxTexture.new()
-	sb.texture = load(card.art_path)
-	sb.draw_center = true
-	sb.content_margin_left = 12
-	sb.content_margin_top = 12
-	sb.content_margin_right = 12
-	sb.content_margin_bottom = 12
-	for state in ["normal", "hover", "pressed", "disabled"]:
-		button.add_theme_stylebox_override(state, sb)
-	button.add_theme_color_override("font_color", Color(0.97, 0.92, 0.78, 1))
-	button.add_theme_constant_override("shadow_offset_y", 2)
-	button.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+## 组合卡片：两张卡图并排、描述放下方，卡图保持 2:3 不变形。
+func _create_combo_card(combo: Dictionary) -> Control:
+	var wrapper := VBoxContainer.new()
+	wrapper.name = "ComboCard"
+	wrapper.custom_minimum_size = Vector2(330, 300)
+	wrapper.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	wrapper.add_theme_constant_override("separation", 8)
 
-## 组合按钮文本：两张卡名 + 提示
-func _combo_text(combo: Dictionary) -> String:
-	var names := PackedStringArray()
+	var art_row := HBoxContainer.new()
+	art_row.name = "ComboArtRow"
+	art_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	art_row.add_theme_constant_override("separation", 10)
 	for cid in combo.get("cards", []):
-		names.append(_card_summary(str(cid)))
-	var lines := PackedStringArray()
-	lines.append(" + ".join(names))
-	lines.append("")
-	lines.append("选择这组搭配卡")
-	lines.append("右键查看详情")
-	return "\n".join(lines)
+		var card := CardDB.get_card(str(cid))
+		var art_button := Button.new()
+		art_button.name = "ComboArtButton"
+		art_button.custom_minimum_size = Vector2(130, 195)
+		art_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		art_button.text = ""
+		if card != null:
+			art_button.icon = _combo_card_texture(card)
+		art_button.expand_icon = true
+		art_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		art_button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+		art_button.pressed.connect(_on_combo_pressed.bind(combo))
+		art_button.gui_input.connect(_on_combo_gui_input.bind(combo))
+		art_row.add_child(art_button)
+	wrapper.add_child(art_row)
 
-func _card_summary(card_id: String) -> String:
-	var card := CardDB.get_card(card_id)
-	return card.display_name if card != null else card_id
+	var desc := Label.new()
+	desc.name = "ComboDesc"
+	desc.custom_minimum_size = Vector2(330, 0)
+	desc.text = _combo_summary_text(combo)
+	desc.add_theme_font_size_override("font_size", 15)
+	desc.add_theme_color_override("font_color", Color(0.97, 0.92, 0.78, 1))
+	desc.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+	desc.add_theme_constant_override("shadow_offset_y", 2)
+	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	wrapper.add_child(desc)
+
+	var choose := Button.new()
+	choose.name = "ChooseButton"
+	choose.text = "选择这组"
+	choose.custom_minimum_size = Vector2(180, 42)
+	choose.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	choose.pressed.connect(_on_combo_pressed.bind(combo))
+	wrapper.add_child(choose)
+	return wrapper
+
+func _combo_card_texture(card: CardData) -> Texture2D:
+	if card == null or card.art_path.is_empty() or not ResourceLoader.exists(card.art_path):
+		return null
+	return load(card.art_path)
+
+## 组合摘要：两张卡各自卡名 + 费用 + 关键数值/效果
+func _combo_summary_text(combo: Dictionary) -> String:
+	var lines := PackedStringArray()
+	for cid in combo.get("cards", []):
+		lines.append(_card_text(str(cid)))
+		lines.append("")
+	lines.append("右键卡面查看详情")
+	return "\n".join(lines)
 
 func _on_combo_pressed(combo: Dictionary) -> void:
 	_selected_combo = combo

@@ -152,7 +152,8 @@ func _test_input_lock_prevents_double_play() -> void:
 
 	var card := ctrl.deck.hand[attack_idx]
 	var hp_before := ctrl.enemies[0].hp
-	var attack_button := hand_box.get_child(attack_idx) as Button
+	var attack_widget := hand_box.get_child(attack_idx) as Control
+	var attack_button := attack_widget.get_child(0) as Button
 	# 同一按钮连点两次：第二次必须被输入锁吞掉
 	attack_button.pressed.emit()
 	attack_button.pressed.emit()
@@ -174,12 +175,17 @@ func _test_attack_visual_feedback() -> void:
 	await process_frame
 
 	var hand_box := node.get_node("%HandBox") as HBoxContainer
-	var attack_button: Button = null
-	for child in hand_box.get_children():
-		var btn := child as Button
-		if btn != null and btn.text.contains("伤害"):
-			attack_button = btn
+	var ctrl: BattleController = node._controller
+	var attack_idx := -1
+	for i in ctrl.deck.hand.size():
+		if ctrl.deck.hand[i].damage > 0:
+			attack_idx = i
 			break
+	_expect(attack_idx >= 0, "第 1 回合手牌有攻击卡")
+	var attack_widget := hand_box.get_child(attack_idx) as Control
+	var attack_button: Button = null
+	if attack_widget != null and attack_widget.get_child_count() > 0:
+		attack_button = attack_widget.get_child(0) as Button
 	_expect(attack_button != null, "第 1 回合手牌有攻击卡按钮")
 	if attack_button == null:
 		node.queue_free()

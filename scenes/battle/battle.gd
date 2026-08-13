@@ -303,12 +303,16 @@ func _on_card_button_pressed(hand_index: int) -> void:
 	if _controller == null or hand_index < 0 or hand_index >= _controller.deck.hand.size():
 		return
 	var card := _controller.deck.hand[hand_index]
+	var widget := hand_box.get_child(hand_index) as Control
+	var art_button := _hand_card_button(widget)
 	# M6：能量不足时只闪红提示，不播动画（避免"点了没反应"的错觉）
 	if _controller.energy < card.cost:
-		_flash_button_fail(hand_box.get_child(hand_index) as Button)
+		if art_button != null:
+			_flash_button_fail(art_button)
 		return
 	# M6：出牌先播飞行动画（克隆卡面，不依赖即将刷新的原按钮），再同步结算
-	_play_card_animation(hand_box.get_child(hand_index) as Button, card)
+	if art_button != null:
+		_play_card_animation(art_button, card)
 	_controller.play_card(hand_index)
 
 func _on_log_message(text: String) -> void:
@@ -422,58 +426,74 @@ func _refresh_hand() -> void:
 	if _controller == null:
 		return
 	for child in hand_box.get_children():
-		# 先移出再释放，避免与新增按钮同帧重叠
 		hand_box.remove_child(child)
 		child.queue_free()
 	for i in _controller.deck.hand.size():
 		var card: CardData = _controller.deck.hand[i]
-		var lines := PackedStringArray()
-		lines.append(card.display_name)
-		lines.append("%d 费" % card.cost)
-		if card.damage > 0 and card.block > 0:
-			lines.append(_damage_line(card) + " · " + _block_line(card))
-		elif card.damage > 0:
-			lines.append(_damage_line(card))
-		elif card.block > 0:
-			lines.append(_block_line(card))
-		if card.hp_cost_percent > 0:
-			lines.append("血誓：割舍 %d%% 生命" % card.hp_cost_percent)
-		if card.low_hp_damage_bonus > 0:
-			lines.append("背水：生命低时 +%d 伤" % card.low_hp_damage_bonus)
-		for effect in card.effects:
-			var effect_text := _effect_text(effect)
-			if not effect_text.is_empty():
-				lines.append(effect_text)
-		var button := Button.new()
-		# 卡面配图为 1024×1536（2:3），按钮按同比例适配，避免图片变形
-		button.custom_minimum_size = Vector2(100, 150)
-		button.text = "\n".join(lines)
-		_apply_card_art(button, card)
-		button.disabled = not _is_running or _hand_locked
-		button.pressed.connect(_on_card_button_pressed.bind(i))
-		# M10：右键触发遗物操作（禁魔锁链锁定/解锁、腐化香炉献祭）
-		button.gui_input.connect(_on_card_gui_input.bind(i))
-		# M10：锁定卡高亮
-		if _controller.locked_card == card:
-			button.modulate = Color(1, 0.85, 0.4, 1)
-		hand_box.add_child(button)
+		hand_box.add_child(_create_hand_card(card, i))
 
-## 卡面配图作为按钮背景（StyleBoxTexture），文字叠加其上保证可读
-func _apply_card_art(button: Button, card: CardData) -> void:
+## 手牌卡片：卡图与描述分离；卡图用 2:3 按钮展示，描述放下方独立文本。
+func _create_hand_card(card: CardData, hand_index: int) -> Control:
+	var wrapper := VBoxContainer.new()
+	wrapper.name = "HandCard"
+	wrapper.custom_minimum_size = Vector2(150, 270)
+	wrapper.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	wrapper.add_theme_constant_override("separation", 4)
+
+	var art_button := Button.new()
+	art_button.name = "CardArtButton"
+	art_button.custom_minimum_size = Vector2(150, 225)
+	art_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	art_button.text = ""
+	art_button.icon = _card_texture(card)
+	art_button.expand_icon = true
+	art_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	art_button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	art_button.disabled = not _is_running or _hand_locked
+	art_button.pressed.connect(_on_card_button_pressed.bind(hand_index))
+	art_button.gui_input.connect(_on_card_gui_input.bind(hand_index))
+	if _controller.locked_card == card:
+		art_button.modulate = Color(1, 0.85, 0.4, 1)
+	wrapper.add_child(art_button)
+
+	var desc := Label.new()
+	desc.name = "CardDesc"
+	desc.custom_minimum_size = Vector2(150, 0)
+	desc.text = _card_summary_text(card)
+	desc.add_theme_font_size_override("font_size", 13)
+	desc.add_theme_color_override("font_color", Color(0.97, 0.92, 0.78, 1))
+	desc.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+	desc.add_theme_constant_override("shadow_offset_y", 2)
+	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	wrapper.add_child(desc)
+	return wrapper
+
+## 卡面摘要：卡名、费用、伤害/格挡、关键效果
+func _card_summary_text(card: CardData) -> String:
+	var lines := PackedStringArray()
+	lines.append(card.display_name)
+	lines.append("%d 费" % card.cost)
+	if card.damage > 0 and card.block > 0:
+		lines.append(_damage_line(card) + " · " + _block_line(card))
+	elif card.damage > 0:
+		lines.append(_damage_line(card))
+	elif card.block > 0:
+		lines.append(_block_line(card))
+	if card.hp_cost_percent > 0:
+		lines.append("血誓：割舍 %d%% 生命" % card.hp_cost_percent)
+	if card.low_hp_damage_bonus > 0:
+		lines.append("背水：生命低时 +%d 伤" % card.low_hp_damage_bonus)
+	for effect in card.effects:
+		var effect_text := _effect_text(effect)
+		if not effect_text.is_empty():
+			lines.append(effect_text)
+	return "\n".join(lines)
+
+func _card_texture(card: CardData) -> Texture2D:
 	if card.art_path.is_empty() or not ResourceLoader.exists(card.art_path):
-		return
-	var sb := StyleBoxTexture.new()
-	sb.texture = load(card.art_path)
-	sb.draw_center = true
-	sb.content_margin_left = 8
-	sb.content_margin_top = 8
-	sb.content_margin_right = 8
-	sb.content_margin_bottom = 8
-	for state in ["normal", "hover", "pressed", "disabled"]:
-		button.add_theme_stylebox_override(state, sb)
-	button.add_theme_color_override("font_color", Color(0.97, 0.92, 0.78, 1))
-	button.add_theme_constant_override("shadow_offset_y", 2)
-	button.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+		return null
+	return load(card.art_path)
 
 ## M10：手牌右键 → 当前流派遗物操作（禁魔锁链锁定、腐化香炉献祭）
 func _on_card_gui_input(event: InputEvent, hand_index: int) -> void:
@@ -753,6 +773,10 @@ func _clone_button(button: Button) -> Button:
 	var ghost := Button.new()
 	ghost.name = "CardGhost"
 	ghost.text = button.text
+	ghost.icon = button.icon
+	ghost.expand_icon = button.expand_icon
+	ghost.icon_alignment = button.icon_alignment
+	ghost.vertical_icon_alignment = button.vertical_icon_alignment
 	ghost.custom_minimum_size = button.custom_minimum_size
 	ghost.disabled = true
 	ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -764,8 +788,15 @@ func _clone_button(button: Button) -> Button:
 func _lock_hand(locked: bool) -> void:
 	_hand_locked = locked
 	for child in hand_box.get_children():
-		if child is Button:
-			child.disabled = locked or not _is_running
+		var art_button := _hand_card_button(child as Control)
+		if art_button != null:
+			art_button.disabled = locked or not _is_running
+
+## 从手牌卡片容器中取出卡图按钮
+func _hand_card_button(widget: Control) -> Button:
+	if widget == null or widget.get_child_count() == 0:
+		return null
+	return widget.get_child(0) as Button
 
 ## M6：受击反馈——面板闪红（回血闪绿）+ 轻微抖动（scale 抖动不干扰容器布局）
 func _flash_panel(panel: Control, is_heal: bool) -> void:
