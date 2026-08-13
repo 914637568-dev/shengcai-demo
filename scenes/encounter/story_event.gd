@@ -47,7 +47,7 @@ const DECK_NAMES := {
 }
 
 ## 隐藏线索类 flag：选项携带这些标记时高亮，提示玩家这是值得注意的细节。
-const CLUE_FLAGS: Array[String] = ["lt_choir_relic", "icon_lining", "karn_brand", "out_signature"]
+const CLUE_FLAGS: Array[String] = ["lt_choir_relic"]
 
 var _node: Dictionary = {}
 ## 后果弹窗确认后要前往的节点
