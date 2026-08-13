@@ -168,6 +168,7 @@ func _epilogue_3() -> Dictionary:
 		"id": "gc_epilogue_3",
 		"type": "event",
 		"title": "押送 · 结案",
+		"image": "res://assets/art/story/gc_epilogue_3.png",
 		"text": "卡恩的事，按你的方式结束了。荒漠的风替你处理了大部分痕迹。\n\n你记得那条烙印的纹样——和火漆、信笺，是同一种语言。",
 		"choices": [
 			{

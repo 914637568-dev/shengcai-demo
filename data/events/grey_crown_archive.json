@@ -489,6 +489,7 @@
         }
       ],
       "id": "cel_briefing",
+      "image": "res://assets/art/story/cel_briefing.png",
       "text": "随行文件写得很干净：卡恩，虚潮教团联络官，证据确凿，判词已拟。你只需要把他活着送到。\n\n第七牢房的门开了，他抬起头——比你想象中平静。",
       "title": "押送令",
       "type": "event"
@@ -510,6 +511,7 @@
         }
       ],
       "id": "cel_crash",
+      "image": "res://assets/art/story/cel_crash.png",
       "text": "撞击后，押送舰断成两截。卡恩的镣铐接口松了一枚。四下无人，只有你们两个，和一望无际的沙丘。",
       "title": "坠毁",
       "type": "event"
@@ -536,6 +538,7 @@
         }
       ],
       "id": "cel_night",
+      "image": "res://assets/art/story/cel_night.png",
       "text": "篝火旁，卡恩讲起他的过去：他说他的上线从不露面，代号只有两个字。他卷起袖子，给你看手腕内侧一枚旧烙印——你不认识那个纹样，但觉得它像某枚印章的一角。",
       "title": "长夜",
       "type": "event"
@@ -560,6 +563,7 @@
         }
       ],
       "id": "cel_wreck",
+      "image": "res://assets/art/story/cel_wreck.png",
       "text": "你在货舱里发现一箱虚潮补给品——教团的标准配给，日期就在卡恩「叛变」之后。",
       "title": "残骸",
       "type": "event"
@@ -593,6 +597,7 @@
         }
       ],
       "id": "cel_choice",
+      "image": "res://assets/art/story/cel_choice.png",
       "text": "圣裁局的船六小时后到。卡恩站在残骸边缘：放我走，证据会面世；送我回去，证据会和我一起消失。\n\n沙丘在他的影子后面无限延伸。",
       "title": "救援信号",
       "type": "event"
@@ -787,6 +792,7 @@
         }
       ],
       "id": "gc_epilogue_3",
+      "image": "res://assets/art/story/gc_epilogue_3.png",
       "text": "卡恩的事，按你的方式结束了。荒漠的风替你处理了大部分痕迹。\n\n你记得那条烙印的纹样——和火漆、信笺，是同一种语言。",
       "title": "押送 · 结案",
       "type": "event"
