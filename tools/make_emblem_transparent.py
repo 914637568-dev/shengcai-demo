@@ -13,7 +13,6 @@
 """
 
 import argparse
-from collections import deque
 from pathlib import Path
 
 import numpy as np
@@ -22,37 +21,15 @@ from scipy import ndimage
 
 
 def flood_background(rgb: np.ndarray, thresh: float) -> np.ndarray:
-    """从图像四边扩散，标记颜色连续相似的像素为外部背景。"""
+    """从图像四边扩散，标记颜色连续相似的像素为外部背景（scipy 快速区域生长）。"""
     h, w = rgb.shape[:2]
-    bg = np.zeros((h, w), dtype=bool)
-    q: deque[tuple[int, int]] = deque()
-
-    for x in range(w):
-        if not bg[0, x]:
-            bg[0, x] = True
-            q.append((0, x))
-        if not bg[h - 1, x]:
-            bg[h - 1, x] = True
-            q.append((h - 1, x))
-    for y in range(h):
-        if not bg[y, 0]:
-            bg[y, 0] = True
-            q.append((y, 0))
-        if not bg[y, w - 1]:
-            bg[y, w - 1] = True
-            q.append((y, w - 1))
-
-    arr = rgb.astype(np.float32)
-    while q:
-        y, x = q.popleft()
-        center = arr[y, x]
-        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-            ny, nx = y + dy, x + dx
-            if 0 <= ny < h and 0 <= nx < w and not bg[ny, nx]:
-                if np.linalg.norm(arr[ny, nx] - center) <= thresh:
-                    bg[ny, nx] = True
-                    q.append((ny, nx))
-    return bg
+    edge = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]]).astype(np.float32)
+    edge_mean = edge.mean(axis=0)
+    dist = np.linalg.norm(rgb.astype(np.float32) - edge_mean, axis=2)
+    cand = dist <= thresh
+    seed = np.zeros((h, w), dtype=bool)
+    seed[0, :] = seed[-1, :] = seed[:, 0] = seed[:, -1] = True
+    return ndimage.binary_propagation(seed, mask=cand)
 
 
 def main() -> None:
