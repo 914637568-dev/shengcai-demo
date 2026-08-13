@@ -1,11 +1,15 @@
 {
   "id": "volley_shot",
   "display_name": "爆矢枪",
+  "art": "res://assets/art/cards/爆矢枪.png",
   "cost": 1,
   "rarity": "starter",
   "type": "attack",
   "damage": 8,
   "block": 0,
   "description": "造成 8 点伤害。",
-  "tags": ["远程", "爆矢"]
+  "tags": [
+    "远程",
+    "爆矢"
+  ]
 }

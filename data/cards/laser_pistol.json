@@ -1,6 +1,7 @@
 {
   "id": "laser_pistol",
   "display_name": "激光手枪",
+  "art": "res://assets/art/cards/激光手枪.png",
   "cost": 1,
   "rarity": "starter",
   "type": "attack",
@@ -8,5 +9,8 @@
   "hits": 2,
   "block": 0,
   "description": "连续射击两次，每次造成 4 点伤害。",
-  "tags": ["远程", "激光"]
+  "tags": [
+    "远程",
+    "激光"
+  ]
 }

@@ -447,6 +447,7 @@ func _refresh_hand() -> void:
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(150, 128)
 		button.text = "\n".join(lines)
+		_apply_card_art(button, card)
 		button.disabled = not _is_running or _hand_locked
 		button.pressed.connect(_on_card_button_pressed.bind(i))
 		# M10：右键触发遗物操作（禁魔锁链锁定/解锁、腐化香炉献祭）
@@ -455,6 +456,23 @@ func _refresh_hand() -> void:
 		if _controller.locked_card == card:
 			button.modulate = Color(1, 0.85, 0.4, 1)
 		hand_box.add_child(button)
+
+## 卡面配图作为按钮背景（StyleBoxTexture），文字叠加其上保证可读
+func _apply_card_art(button: Button, card: CardData) -> void:
+	if card.art_path.is_empty() or not ResourceLoader.exists(card.art_path):
+		return
+	var sb := StyleBoxTexture.new()
+	sb.texture = load(card.art_path)
+	sb.draw_center = true
+	sb.content_margin_left = 8
+	sb.content_margin_top = 8
+	sb.content_margin_right = 8
+	sb.content_margin_bottom = 8
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		button.add_theme_stylebox_override(state, sb)
+	button.add_theme_color_override("font_color", Color(0.97, 0.92, 0.78, 1))
+	button.add_theme_constant_override("shadow_offset_y", 2)
+	button.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
 
 ## M10：手牌右键 → 当前流派遗物操作（禁魔锁链锁定、腐化香炉献祭）
 func _on_card_gui_input(event: InputEvent, hand_index: int) -> void:

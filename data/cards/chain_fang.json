@@ -1,6 +1,7 @@
 {
   "id": "chain_fang",
   "display_name": "链齿狂斩",
+  "art": "res://assets/art/cards/链齿狂斩.png",
   "cost": 1,
   "rarity": "common",
   "type": "attack",
@@ -8,5 +9,8 @@
   "hits": 2,
   "block": 0,
   "description": "连续斩击两次，每次造成 5 点伤害。",
-  "tags": ["近战", "链齿"]
+  "tags": [
+    "近战",
+    "链齿"
+  ]
 }

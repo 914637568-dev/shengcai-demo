@@ -1,6 +1,7 @@
 {
   "id": "armor_piercing_sting",
   "display_name": "破甲钉刺",
+  "art": "res://assets/art/cards/破甲钉刺.png",
   "cost": 1,
   "rarity": "common",
   "type": "attack",
@@ -8,8 +9,13 @@
   "hits": 1,
   "block": 0,
   "description": "造成 4 点伤害，敌人接下来受到的 2 次攻击伤害 +50%。",
-  "tags": ["近战"],
+  "tags": [
+    "近战"
+  ],
   "effects": [
-    { "type": "apply_vulnerable", "amount": 2 }
+    {
+      "type": "apply_vulnerable",
+      "amount": 2
+    }
   ]
 }

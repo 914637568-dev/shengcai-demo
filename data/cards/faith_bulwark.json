@@ -1,6 +1,7 @@
 {
   "id": "faith_bulwark",
   "display_name": "信仰壁垒",
+  "art": "res://assets/art/cards/信仰壁垒.png",
   "cost": 3,
   "rarity": "rare",
   "type": "defense",
@@ -8,8 +9,14 @@
   "hits": 1,
   "block": 0,
   "description": "消耗全部信仰，每点转化为 3 点格挡。",
-  "tags": ["圣歌", "防御"],
+  "tags": [
+    "圣歌",
+    "防御"
+  ],
   "effects": [
-    { "type": "faith_to_block", "amount": 3 }
+    {
+      "type": "faith_to_block",
+      "amount": 3
+    }
   ]
 }

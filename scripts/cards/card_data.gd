@@ -59,5 +59,7 @@ extends Resource
 @export var effects: Array[Dictionary] = []
 ## 卡面说明文字，直接展示给玩家
 @export var description: String = ""
+## 卡面配图路径（res://...）；为空时 UI 显示纯文字/占位
+@export var art_path: String = ""
 ## 标签，如 ["远程", "爆矢"]；供规则过滤与 UI 分类
 @export var tags: Array[String] = []

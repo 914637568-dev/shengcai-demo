@@ -1,6 +1,7 @@
 {
   "id": "pain_share",
   "display_name": "苦痛分享",
+  "art": "res://assets/art/cards/苦痛分享.png",
   "cost": 2,
   "rarity": "common",
   "type": "skill",
@@ -8,9 +9,18 @@
   "hits": 1,
   "block": 0,
   "description": "自身受到 5 点反噬伤害，对敌人施加 4 回合中毒。",
-  "tags": ["腐化", "献祭"],
+  "tags": [
+    "腐化",
+    "献祭"
+  ],
   "effects": [
-    { "type": "self_damage", "amount": 5 },
-    { "type": "apply_poison", "amount": 4 }
+    {
+      "type": "self_damage",
+      "amount": 5
+    },
+    {
+      "type": "apply_poison",
+      "amount": 4
+    }
   ]
 }

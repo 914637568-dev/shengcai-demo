@@ -1,6 +1,7 @@
 {
   "id": "intimidating_shot",
   "display_name": "威吓射击",
+  "art": "res://assets/art/cards/威吓射击.png",
   "cost": 1,
   "rarity": "common",
   "type": "attack",
@@ -8,8 +9,13 @@
   "hits": 1,
   "block": 0,
   "description": "造成 4 点伤害，敌人接下来的 2 次攻击伤害减半。",
-  "tags": ["远程"],
+  "tags": [
+    "远程"
+  ],
   "effects": [
-    { "type": "apply_weak", "amount": 2 }
+    {
+      "type": "apply_weak",
+      "amount": 2
+    }
   ]
 }

@@ -1,6 +1,7 @@
 {
   "id": "dragon_breath",
   "display_name": "龙息火焰",
+  "art": "res://assets/art/cards/龙息火焰.png",
   "cost": 2,
   "rarity": "common",
   "type": "attack",
@@ -8,8 +9,13 @@
   "hits": 1,
   "block": 0,
   "description": "造成 4 点伤害，附加燃烧 3 回合（每回合 4 伤害）。",
-  "tags": ["火焰"],
+  "tags": [
+    "火焰"
+  ],
   "effects": [
-    { "type": "apply_burn", "amount": 3 }
+    {
+      "type": "apply_burn",
+      "amount": 3
+    }
   ]
 }

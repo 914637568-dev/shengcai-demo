@@ -1,6 +1,7 @@
 {
   "id": "devout_prayer",
   "display_name": "虔诚祷言",
+  "art": "res://assets/art/cards/虔诚祷言.png",
   "cost": 0,
   "rarity": "common",
   "type": "skill",
@@ -8,8 +9,14 @@
   "hits": 1,
   "block": 0,
   "description": "获得 2 点信仰。",
-  "tags": ["圣歌", "祷言"],
+  "tags": [
+    "圣歌",
+    "祷言"
+  ],
   "effects": [
-    { "type": "gain_faith", "amount": 2 }
+    {
+      "type": "gain_faith",
+      "amount": 2
+    }
   ]
 }

@@ -1,6 +1,7 @@
 {
   "id": "holy_light_heal",
   "display_name": "圣愈之光",
+  "art": "res://assets/art/cards/圣愈之光.png",
   "cost": 1,
   "rarity": "common",
   "type": "defense",
@@ -8,8 +9,14 @@
   "hits": 1,
   "block": 0,
   "description": "回复 2×信仰 点生命（不消耗信仰），信仰越高回得越多。",
-  "tags": ["圣歌", "祷言"],
+  "tags": [
+    "圣歌",
+    "祷言"
+  ],
   "effects": [
-    { "type": "heal_per_faith", "amount": 2 }
+    {
+      "type": "heal_per_faith",
+      "amount": 2
+    }
   ]
 }

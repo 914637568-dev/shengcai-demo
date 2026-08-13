@@ -1,6 +1,7 @@
 {
   "id": "blood_offering",
   "display_name": "血契献祭",
+  "art": "res://assets/art/cards/血契献祭.png",
   "cost": 0,
   "rarity": "common",
   "type": "skill",
@@ -8,9 +9,18 @@
   "hits": 1,
   "block": 0,
   "description": "自身受到 3 点反噬伤害，本回合内所有伤害牌获得 30% 吸血。",
-  "tags": ["腐化", "献祭"],
+  "tags": [
+    "腐化",
+    "献祭"
+  ],
   "effects": [
-    { "type": "self_damage", "amount": 3 },
-    { "type": "temp_lifesteal", "amount": 30 }
+    {
+      "type": "self_damage",
+      "amount": 3
+    },
+    {
+      "type": "temp_lifesteal",
+      "amount": 30
+    }
   ]
 }

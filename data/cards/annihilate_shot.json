@@ -1,6 +1,7 @@
 {
   "id": "annihilate_shot",
   "display_name": "歼灭射击",
+  "art": "res://assets/art/cards/歼灭射击.png",
   "cost": 2,
   "rarity": "common",
   "type": "attack",
@@ -9,5 +10,8 @@
   "block": 0,
   "double_damage_vs_vulnerable": true,
   "description": "造成 10 点伤害；若目标有易伤，伤害翻倍。",
-  "tags": ["远程", "重击"]
+  "tags": [
+    "远程",
+    "重击"
+  ]
 }

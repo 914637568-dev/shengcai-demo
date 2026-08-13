@@ -1,11 +1,14 @@
 {
   "id": "tactical_dodge",
   "display_name": "战术规避",
+  "art": "res://assets/art/cards/战术规避.png",
   "cost": 1,
   "rarity": "starter",
   "type": "defense",
   "damage": 0,
   "block": 6,
   "description": "获得 6 点格挡。",
-  "tags": ["战术"]
+  "tags": [
+    "战术"
+  ]
 }

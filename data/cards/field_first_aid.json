@@ -1,6 +1,7 @@
 {
   "id": "field_first_aid",
   "display_name": "战场急救",
+  "art": "res://assets/art/cards/战场急救.png",
   "cost": 1,
   "rarity": "common",
   "type": "defense",
@@ -8,8 +9,13 @@
   "hits": 1,
   "block": 0,
   "description": "恢复 8 点生命。",
-  "tags": ["急救"],
+  "tags": [
+    "急救"
+  ],
   "effects": [
-    { "type": "heal", "amount": 8 }
+    {
+      "type": "heal",
+      "amount": 8
+    }
   ]
 }

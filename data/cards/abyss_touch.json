@@ -1,6 +1,7 @@
 {
   "id": "abyss_touch",
   "display_name": "深渊之触",
+  "art": "res://assets/art/cards/深渊之触.png",
   "cost": 2,
   "rarity": "rare",
   "type": "attack",
@@ -9,8 +10,14 @@
   "block": 0,
   "damage_per_corruption": 1,
   "description": "造成 8 + 1×腐化 点伤害，并施加 2 回合燃烧。",
-  "tags": ["腐化", "灵能"],
+  "tags": [
+    "腐化",
+    "灵能"
+  ],
   "effects": [
-    { "type": "apply_burn", "amount": 2 }
+    {
+      "type": "apply_burn",
+      "amount": 2
+    }
   ]
 }

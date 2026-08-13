@@ -1,6 +1,7 @@
 {
   "id": "faith_blade",
   "display_name": "信仰之刃",
+  "art": "res://assets/art/cards/信仰之刃.png",
   "cost": 2,
   "rarity": "common",
   "type": "attack",
@@ -9,5 +10,8 @@
   "block": 0,
   "damage_per_faith": 3,
   "description": "造成 8 + 3×信仰 点伤害。",
-  "tags": ["近战", "圣歌"]
+  "tags": [
+    "近战",
+    "圣歌"
+  ]
 }

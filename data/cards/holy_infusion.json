@@ -1,6 +1,7 @@
 {
   "id": "holy_infusion",
   "display_name": "圣灵灌注",
+  "art": "res://assets/art/cards/圣灵灌注.png",
   "cost": 2,
   "rarity": "rare",
   "type": "skill",
@@ -8,8 +9,14 @@
   "hits": 1,
   "block": 0,
   "description": "本场战斗能量上限 +1，并立即回复 1 点能量。",
-  "tags": ["圣歌", "祷言"],
+  "tags": [
+    "圣歌",
+    "祷言"
+  ],
   "effects": [
-    { "type": "energy_cap_up", "amount": 1 }
+    {
+      "type": "energy_cap_up",
+      "amount": 1
+    }
   ]
 }

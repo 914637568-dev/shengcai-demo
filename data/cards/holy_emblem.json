@@ -1,6 +1,7 @@
 {
   "id": "holy_emblem",
   "display_name": "圣徽护佑",
+  "art": "res://assets/art/cards/圣徽护佑.png",
   "cost": 1,
   "rarity": "common",
   "type": "defense",
@@ -8,8 +9,14 @@
   "hits": 1,
   "block": 6,
   "description": "获得 6 点格挡，并获得 2 点信仰。",
-  "tags": ["圣歌", "防御"],
+  "tags": [
+    "圣歌",
+    "防御"
+  ],
   "effects": [
-    { "type": "gain_faith", "amount": 2 }
+    {
+      "type": "gain_faith",
+      "amount": 2
+    }
   ]
 }

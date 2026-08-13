@@ -55,6 +55,12 @@ static func load_from_file(path: String) -> CardData:
 	card.low_hp_threshold_amount = int(data.get("low_hp_threshold_amount", 0))
 	card.exhaust = bool(data.get("exhaust", false))
 	card.description = str(data.get("description", "")).strip_edges()
+	# 卡面配图：优先显式 art 字段；缺失时按显示名自动推断（如「爆矢枪」→ res://assets/art/cards/爆矢枪.png）
+	card.art_path = str(data.get("art", "")).strip_edges()
+	if card.art_path.is_empty():
+		var fallback := "res://assets/art/cards/%s.png" % card.display_name
+		if ResourceLoader.exists(fallback):
+			card.art_path = fallback
 
 	var raw_tags: Array = data.get("tags", [])
 	for tag in raw_tags:

@@ -1,6 +1,7 @@
 {
   "id": "suppressive_fire",
   "display_name": "扫射",
+  "art": "res://assets/art/cards/扫射.png",
   "cost": 1,
   "rarity": "common",
   "type": "attack",
@@ -8,5 +9,8 @@
   "hits": 3,
   "block": 0,
   "description": "连续射击三次，每次造成 3 点伤害。",
-  "tags": ["远程", "扫射"]
+  "tags": [
+    "远程",
+    "扫射"
+  ]
 }

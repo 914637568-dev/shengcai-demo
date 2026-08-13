@@ -1,6 +1,7 @@
 {
   "id": "radiant_verdict",
   "display_name": "辉光裁决",
+  "art": "res://assets/art/cards/辉光裁决.png",
   "cost": 3,
   "rarity": "rare",
   "type": "attack",
@@ -9,8 +10,15 @@
   "block": 0,
   "damage_per_faith": 2,
   "description": "造成 12 + 2×信仰 点伤害；若目标有易伤，额外造成 6 点伤害。",
-  "tags": ["圣歌", "处刑"],
+  "tags": [
+    "圣歌",
+    "处刑"
+  ],
   "effects": [
-    { "type": "target_status_reward", "status": "vulnerable", "bonus_damage": 6 }
+    {
+      "type": "target_status_reward",
+      "status": "vulnerable",
+      "bonus_damage": 6
+    }
   ]
 }

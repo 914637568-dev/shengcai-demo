@@ -40,10 +40,32 @@ func _build_combos() -> void:
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(250, 200)
 		button.text = _combo_text(combo)
+		_apply_combo_art(button, combo)
 		button.pressed.connect(_on_combo_pressed.bind(combo))
 		# M11：右键查看卡牌详情，避免选完才知道效果
 		button.gui_input.connect(_on_combo_gui_input.bind(combo))
 		cards_box.add_child(button)
+
+## 组合按钮背景：取组合第一张卡的卡面配图，文字保持可读
+func _apply_combo_art(button: Button, combo: Dictionary) -> void:
+	var combo_cards: Array = combo.get("cards", [])
+	if combo_cards.is_empty():
+		return
+	var card := CardDB.get_card(str(combo_cards[0]))
+	if card == null or card.art_path.is_empty() or not ResourceLoader.exists(card.art_path):
+		return
+	var sb := StyleBoxTexture.new()
+	sb.texture = load(card.art_path)
+	sb.draw_center = true
+	sb.content_margin_left = 12
+	sb.content_margin_top = 12
+	sb.content_margin_right = 12
+	sb.content_margin_bottom = 12
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		button.add_theme_stylebox_override(state, sb)
+	button.add_theme_color_override("font_color", Color(0.97, 0.92, 0.78, 1))
+	button.add_theme_constant_override("shadow_offset_y", 2)
+	button.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
 
 ## 组合按钮文本：两张卡名 + 提示
 func _combo_text(combo: Dictionary) -> String:

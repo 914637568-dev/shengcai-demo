@@ -1,6 +1,7 @@
 {
   "id": "battle_roar",
   "display_name": "战斗怒吼",
+  "art": "res://assets/art/cards/战斗怒吼.png",
   "cost": 1,
   "rarity": "common",
   "type": "skill",
@@ -8,8 +9,13 @@
   "hits": 1,
   "block": 0,
   "description": "获得 2 点力量（本场战斗攻击伤害 +2）。",
-  "tags": ["战斗"],
+  "tags": [
+    "战斗"
+  ],
   "effects": [
-    { "type": "gain_strength", "amount": 2 }
+    {
+      "type": "gain_strength",
+      "amount": 2
+    }
   ]
 }

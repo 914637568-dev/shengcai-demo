@@ -1,6 +1,7 @@
 {
   "id": "hymn_echo",
   "display_name": "圣歌回响",
+  "art": "res://assets/art/cards/圣歌回响.png",
   "cost": 2,
   "rarity": "common",
   "type": "defense",
@@ -8,8 +9,13 @@
   "hits": 1,
   "block": 8,
   "description": "获得 8 点格挡，抽 1 张牌。",
-  "tags": ["圣歌"],
+  "tags": [
+    "圣歌"
+  ],
   "effects": [
-    { "type": "draw", "amount": 1 }
+    {
+      "type": "draw",
+      "amount": 1
+    }
   ]
 }
