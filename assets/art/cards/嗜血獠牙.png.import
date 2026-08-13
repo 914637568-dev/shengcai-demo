@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cj4e58a1xhahs"
-valid=false
+uid="uid://covpo3hqbxthk"
+path="res://.godot/imported/嗜血獠牙.png-77370caac57ce25aaac215393d74f18b.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/art/cards/嗜血獠牙.png"
+dest_files=["res://.godot/imported/嗜血獠牙.png-77370caac57ce25aaac215393d74f18b.ctex"]
 
 [params]
 
