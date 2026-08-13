@@ -19,6 +19,9 @@
 | 腐化数值 · 战斗爽流（战斗） | `corruption_onslaught_bgm.ogg` | 血祭战歌（123 BPM，E 调 · Drift Phonk，旋律参照 TIRED OF PROBLEMS 原曲） |
 | 故事《静默灯塔》 | `music/lighthouse_story_bgm.ogg` | 舵手室的歌（92 BPM，D 小调） |
 | 故事《双面圣像》 | `music/twin_icon_story_bgm.ogg` | 圣像的两张脸（100 BPM，C 大/小调） |
+| 故事《深渊序曲》 | `music/ovt_story_bgm.ogg` | 深渊序曲（90 BPM，C 小调 · 咏叹调狂热） |
+| 故事《第七牢房》 | `music/cel_story_bgm.ogg` | 第七牢房（76 BPM，D 小调 · 荒漠长夜） |
+| 故事《静默哨站》 | `music/out_story_bgm.ogg` | 静默哨站（64 BPM，Eb 小调 · 阴冷废墟） |
 
 ## 制作与授权
 

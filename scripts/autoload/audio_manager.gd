@@ -6,6 +6,9 @@ extends Node
 const STORY_BGM_BY_PREFIX := {
 	"lt_": "res://assets/audio/music/lighthouse_story_bgm",
 	"icon_": "res://assets/audio/music/twin_icon_story_bgm",
+	"ovt_": "res://assets/audio/music/ovt_story_bgm",
+	"cel_": "res://assets/audio/music/cel_story_bgm",
+	"out_": "res://assets/audio/music/out_story_bgm",
 }
 ## 主菜单背景音乐（当前策略：主菜单静音，进入剧情后播放；如需恢复开场音乐可直接启用）
 const MENU_BGM_PATH := "res://assets/audio/music/lighthouse_story_bgm"
