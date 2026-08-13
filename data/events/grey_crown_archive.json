@@ -358,6 +358,7 @@
         }
       ],
       "id": "ovt_briefing",
+      "image": "res://assets/art/story/ovt_briefing.png",
       "text": "匿名举报信：《深渊序曲》的歌词里混着虚潮祷言的变奏。剧院老板说举报者疯了——你见过虚潮，知道疯子不会写得这么工整。\n\n边境歌剧院「共鸣宫」今晚首演。你的邀请函，正好是两张。",
       "title": "开场简报",
       "type": "event"
@@ -383,6 +384,7 @@
         }
       ],
       "id": "ovt_foyer",
+      "image": "res://assets/art/story/ovt_foyer.png",
       "text": "首演夜，衣香鬓影。水晶灯下，所有人的笑容都标准得像排练过。你的邀请函可以走两条路：观众席，或者后台。",
       "title": "前厅",
       "type": "event"
@@ -428,6 +430,7 @@
         }
       ],
       "id": "ovt_score",
+      "image": "res://assets/art/story/ovt_score.png",
       "text": "谱架上摊着《深渊序曲》的总谱。第三幕的旋律里，确实藏着一串祷言的变奏，谱面被擦拭得很干净——但夹层里露出一角纸边。",
       "title": "后台 · 总谱",
       "type": "event"
@@ -460,6 +463,7 @@
         }
       ],
       "id": "ovt_act3",
+      "image": "res://assets/art/story/ovt_act3.png",
       "text": "舞台上的首席女高音张开双臂，观众席开始跟着哼唱。你只剩一次行动的机会。",
       "title": "第三幕 · 抉择",
       "type": "event"
@@ -756,6 +760,7 @@
         }
       ],
       "id": "gc_epilogue_2",
+      "image": "res://assets/art/story/gc_epilogue_2.png",
       "text": "《深渊序曲》的夜晚结束了——无论以哪种方式。散场后的后台很安静，你从总谱夹层里取出的那张调拨单，也进了牛皮纸袋。",
       "title": "歌剧院 · 谢幕",
       "type": "event"

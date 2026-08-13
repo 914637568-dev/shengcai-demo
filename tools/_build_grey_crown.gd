@@ -137,6 +137,7 @@ func _epilogue_2() -> Dictionary:
 		"id": "gc_epilogue_2",
 		"type": "event",
 		"title": "歌剧院 · 谢幕",
+		"image": "res://assets/art/story/gc_epilogue_2.png",
 		"text": "《深渊序曲》的夜晚结束了——无论以哪种方式。散场后的后台很安静，你从总谱夹层里取出的那张调拨单，也进了牛皮纸袋。",
 		"choices": [
 			{

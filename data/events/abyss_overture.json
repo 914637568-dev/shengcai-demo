@@ -10,7 +10,8 @@
       "text": "匿名举报信：《深渊序曲》的歌词里混着虚潮祷言的变奏。剧院老板说举报者疯了——你见过虚潮，知道疯子不会写得这么工整。\n\n边境歌剧院「共鸣宫」今晚首演。你的邀请函，正好是两张。",
       "choices": [
         { "label": "赴约", "next": "ovt_foyer" }
-      ]
+      ],
+      "image": "res://assets/art/story/ovt_briefing.png"
     },
     {
       "id": "ovt_foyer",
@@ -28,7 +29,8 @@
           "next": "ovt_act1",
           "outcome": { "flags": ["ovt_backstage"] }
         }
-      ]
+      ],
+      "image": "res://assets/art/story/ovt_foyer.png"
     },
     {
       "id": "ovt_act1",
@@ -61,7 +63,8 @@
           "next": "ovt_act3",
           "outcome": { "faith": 5 }
         }
-      ]
+      ],
+      "image": "res://assets/art/story/ovt_score.png"
     },
     {
       "id": "ovt_act3",
@@ -86,7 +89,8 @@
           "outcome": { "evidence": 2, "flags": ["ovt_core"] },
           "flavor": "你摸进机关台，切断核心。灯光闪了一下，歌声停了——你暴露了，但演出没有完成。"
         }
-      ]
+      ],
+      "image": "res://assets/art/story/ovt_act3.png"
     },
     {
       "id": "ovt_fight",
@@ -105,22 +109,26 @@
       "variants": [
         {
           "title": "掌声雷动",
+          "image": "res://assets/art/story/ovt_ending_applause.png",
           "corruption_min": 8,
           "text": "演出圆满成功。三天后，全城都在哼同一段旋律。\n\n你站在剧院门口，听出了歌词里的祷言。你听了很久，发现自己没有起鸡皮疙瘩。"
         },
         {
           "title": "帷幕落下",
+          "image": "res://assets/art/story/ovt_ending_ledger.png",
           "flag": "ovt_ledger",
           "evidence_min": 3,
           "text": "你打断了演出。演员们醒过来，不知道发生了什么，只有首席女高音坐在台上哭。\n\n那张调拨单在你口袋里——抬头是空白的，一角暗红火漆。你没告诉任何人它像什么。"
         },
         {
           "title": "后台的灯",
+          "image": "res://assets/art/story/ovt_ending_backstage.png",
           "flag": "ovt_backstage",
           "text": "你从机关台退场时，借着火光看清了夹层里那张旧票根——日期是三十年前，同一场戏。\n\n三十年前，有人也站在你现在的位置。"
         },
         {
           "title": "散场",
+          "image": "res://assets/art/story/ovt_ending.png",
           "default": true,
           "text": "演出结束了，城市还在呼吸。你写完报告，把「祷言变奏」四个字圈出来，又划掉。\n\n有些旋律，不写进报告比较安全。"
         }
