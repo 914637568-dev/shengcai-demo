@@ -107,6 +107,7 @@ func _epilogue_1() -> Dictionary:
 		"id": "gc_epilogue_1",
 		"type": "event",
 		"title": "圣像章 · 归档",
+		"image": "res://assets/art/story/gc_epilogue_1.png",
 		"text": "灰烬礼拜堂的事到此为止。你从舵手室带回的徽记、从圣像夹层滑出的信笺，你各留下一件，用布包好。\n\n治安官目送你离开，眼神像在清点货物。",
 		"choices": [
 			{
@@ -122,6 +123,7 @@ func _bridge_1() -> Dictionary:
 		"id": "gc_bridge_1",
 		"type": "event",
 		"title": "灰冠档案 · 壹",
+		"image": "res://assets/art/story/gc_bridge_1.png",
 		"text": "你的私人档案柜里多了一个牛皮纸袋，代号：灰冠。\n\n里面现在有两件东西——一枚纹样陌生的旧徽记，一张空白抬头的信笺。它们来自两桩互不相干的案子。\n\n圣裁局的新案卷，和它们放在一起。",
 		"choices": [
 			{
@@ -153,6 +155,7 @@ func _bridge_2() -> Dictionary:
 		"id": "gc_bridge_2",
 		"type": "event",
 		"title": "灰冠档案 · 贰",
+		"image": "res://assets/art/story/gc_bridge_2.png",
 		"text": "袋子里现在有三件东西。你借着灯看那张调拨单——上面的火漆，和信笺上那枚，是同一种红。\n\n你没有证据，但你开始觉得这不是巧合。圣裁局的新命令摆在案头：一名通敌者正在押送途中。",
 		"choices": [
 			{
@@ -184,6 +187,7 @@ func _bridge_3() -> Dictionary:
 		"id": "gc_bridge_3",
 		"type": "event",
 		"title": "灰冠档案 · 叁",
+		"image": "res://assets/art/story/gc_bridge_3.png",
 		"text": "袋子越来越沉。第七牢房的编号、腕上的烙印、空白的签发人……它们彼此不认识，却指向同一个方向。\n\n最后一份案卷已经送达：边境哨站「曙光-7」失联。收尸、取证、写报告。命令没有提「活口」。",
 		"choices": [
 			{
@@ -218,21 +222,25 @@ func _finale() -> Dictionary:
 		"variants": [
 			{
 				"title": "灰冠的影子",
+				"image": "res://assets/art/story/gc_finale_shadow.png",
 				"corruption_min": 15,
 				"text": "你发现自己正在成为档案的一部分。最近一份调拨单上，你的名字开始出现在「经办人」一栏。\n\n你合上牛皮纸袋，封条上写了两个字。写完后你才意识到——那是你第一次，写出灰冠的名字。"
 			},
 			{
 				"title": "灰冠的轮廓",
+				"image": "res://assets/art/story/gc_finale_outline.png",
 				"evidence_min": 12,
 				"text": "你把几件东西并排放在灯下：一枚纹样陌生的徽记、一张空白抬头的信笺、一张抬头空白的调拨单、一串擦不掉的编号。\n\n火漆、烙印、签发人——它们指向同一个存在。你不知道 TA 的名字，不知道 TA 的脸。你只知道，从灯塔到哨站，每一步都有人替 TA 提前清扫。\n\n你把档案锁进保险柜。封条上，你写了两个字：灰冠。"
 			},
 			{
 				"title": "档案残缺",
+				"image": "res://assets/art/story/gc_finale_partial.png",
 				"evidence_min": 6,
 				"text": "袋子里只有零星几件。你知道有一个大人物，却拼不出 TA 的形状。\n\n你写了结案报告，留了一页空白——那一页，写给未来某个还会翻开档案的自己。"
 			},
 			{
 				"title": "一页空白",
+				"image": "res://assets/art/story/gc_finale_blank.png",
 				"default": true,
 				"text": "袋子几乎空的。你合上档案，锁好。\n\n有些事不知道，也许是圣裁局对你的「保护」。你睡觉时总觉得有人在看你整理档案——第二天，袋子的位置似乎动过。"
 			}
