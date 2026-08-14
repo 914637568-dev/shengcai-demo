@@ -13,7 +13,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await process_frame
 	await _shot_main_menu()
-	await _shot_story()
+	await _shot_story_choices()
 	await _shot_battle()
 	await _shot_reward()
 	print("SCREENSHOT_DONE")
@@ -31,17 +31,20 @@ func _shot_main_menu() -> void:
 	await process_frame
 
 
-func _shot_story() -> void:
-	_reset_state()
-	var ss: Node = root.get_node("StoryState")
-	ss.start_story("grey_crown_archive")
-	var node: Node = load("res://scenes/encounter/story_event.tscn").instantiate()
-	root.add_child(node)
-	await process_frame
-	await process_frame
-	_save("02_story")
-	node.queue_free()
-	await process_frame
+func _shot_story_choices() -> void:
+	var choice_nodes := ["lt_harbor", "icon_icon", "ovt_score", "cel_choice", "out_commander"]
+	for i in choice_nodes.size():
+		_reset_state()
+		var ss: Node = root.get_node("StoryState")
+		ss.start_story("grey_crown_archive")
+		ss.go_to(str(choice_nodes[i]))
+		var node: Node = load("res://scenes/encounter/story_event.tscn").instantiate()
+		root.add_child(node)
+		await process_frame
+		await process_frame
+		_save("02_story_choice_%d_%s" % [i + 1, choice_nodes[i]])
+		node.queue_free()
+		await process_frame
 
 
 func _shot_battle() -> void:
