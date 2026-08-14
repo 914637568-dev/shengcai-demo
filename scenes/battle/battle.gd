@@ -106,9 +106,9 @@ func _refresh_relic_label() -> void:
 		return
 	var hint := ""
 	if RunState.relics.has("mana_lock_chain"):
-		hint = "（右键手牌锁定/解锁）"
+		hint = "（长按手牌锁定/解锁）"
 	elif RunState.relics.has("corruption_incense"):
-		hint = "（右键手牌献祭）"
+		hint = "（长按手牌献祭）"
 	relic_label.text = "遗物：" + " · ".join(names) + hint
 
 func _build_battle() -> void:
