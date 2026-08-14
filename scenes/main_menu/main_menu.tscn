@@ -54,14 +54,14 @@ horizontal_alignment = 1
 
 [node name="PureDeckButton" type="Button" parent="CenterContainer/VBox" unique_id=1512092589]
 visible = false
-custom_minimum_size = Vector2(280, 64)
+custom_minimum_size = Vector2(280, 88)
 layout_mode = 2
 text = "纯净连击 · 奇迹流"
 tooltip_text = "连击与信仰：牌越连越多，链越打越长。讲究牌序，烧脑但爽快。"
 
 [node name="CorruptionDeckButton" type="Button" parent="CenterContainer/VBox" unique_id=1479295273]
 visible = false
-custom_minimum_size = Vector2(280, 64)
+custom_minimum_size = Vector2(280, 88)
 layout_mode = 2
 text = "腐化数值 · 战斗爽流"
 tooltip_text = "以血换力，以伤换伤：数值暴力，血线过山车。敢赌就赢。"
@@ -75,7 +75,7 @@ text = "—— 故事模式 ——"
 horizontal_alignment = 1
 
 [node name="FullStoryButton" type="Button" parent="CenterContainer/VBox" unique_id=1456516710]
-custom_minimum_size = Vector2(280, 64)
+custom_minimum_size = Vector2(280, 88)
 layout_mode = 2
 text = "故事模式：灰冠档案"
 
@@ -89,18 +89,18 @@ horizontal_alignment = 1
 
 [node name="LighthouseStoryButton" type="Button" parent="CenterContainer/VBox" unique_id=635733869]
 visible = false
-custom_minimum_size = Vector2(280, 64)
+custom_minimum_size = Vector2(280, 88)
 layout_mode = 2
 text = "《静默灯塔》"
 
 [node name="TwinIconStoryButton" type="Button" parent="CenterContainer/VBox" unique_id=1205735142]
 visible = false
-custom_minimum_size = Vector2(280, 64)
+custom_minimum_size = Vector2(280, 88)
 layout_mode = 2
 text = "《双面圣像》"
 
 [node name="QuitButton" type="Button" parent="CenterContainer/VBox" unique_id=365415434]
-custom_minimum_size = Vector2(280, 64)
+custom_minimum_size = Vector2(280, 88)
 layout_mode = 2
 text = "退出"
 

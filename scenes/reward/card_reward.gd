@@ -93,7 +93,7 @@ func _create_combo_card(combo: Dictionary) -> Control:
 	var choose := Button.new()
 	choose.name = "ChooseButton"
 	choose.text = "选择这组"
-	choose.custom_minimum_size = Vector2(180, 64)
+	choose.custom_minimum_size = Vector2(180, 88)
 	choose.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	choose.pressed.connect(_on_combo_pressed.bind(combo))
 	wrapper.add_child(choose)

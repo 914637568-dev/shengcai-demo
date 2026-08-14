@@ -115,7 +115,7 @@ size_flags_vertical = 3
 [node name="SkipButton" type="Button" parent="Margin/Root"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(160, 64)
+custom_minimum_size = Vector2(160, 88)
 size_flags_horizontal = 4
 text = "跳过本次奖励"
 
@@ -174,7 +174,7 @@ horizontal_alignment = 1
 [node name="ConfirmButton" type="Button" parent="GiftOverlay/Center/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(200, 64)
+custom_minimum_size = Vector2(200, 88)
 size_flags_horizontal = 4
 text = "收入牌组"
 
@@ -233,7 +233,7 @@ horizontal_alignment = 1
 [node name="DetailCloseButton" type="Button" parent="DetailOverlay/Center/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(160, 64)
+custom_minimum_size = Vector2(160, 88)
 size_flags_horizontal = 4
 text = "关闭"
 
