@@ -52,12 +52,6 @@ theme_override_font_sizes/font_size = 16
 text = "灰冠档案：灯塔与圣像 → 深渊序曲 → 第七牢房 → 静默哨站"
 horizontal_alignment = 1
 
-[node name="StartButton" type="Button" parent="CenterContainer/VBox" unique_id=1076469495]
-visible = false
-custom_minimum_size = Vector2(280, 48)
-layout_mode = 2
-text = "开始游戏"
-
 [node name="PureDeckButton" type="Button" parent="CenterContainer/VBox" unique_id=1512092589]
 visible = false
 custom_minimum_size = Vector2(280, 48)
@@ -110,7 +104,6 @@ custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 text = "退出"
 
-[connection signal="pressed" from="CenterContainer/VBox/StartButton" to="." method="_on_start_pressed"]
 [connection signal="pressed" from="CenterContainer/VBox/PureDeckButton" to="." method="_on_pure_deck_pressed"]
 [connection signal="pressed" from="CenterContainer/VBox/CorruptionDeckButton" to="." method="_on_corruption_deck_pressed"]
 [connection signal="pressed" from="CenterContainer/VBox/FullStoryButton" to="." method="_on_full_story_pressed"]

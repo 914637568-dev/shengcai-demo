@@ -1,7 +1,7 @@
 extends Control
-## 战斗场景（M2 占位 UI）：只做"显示"，不持有规则。
+## 战斗场景：只做"显示"，不持有规则。
 ## 所有状态由 BattleController 信号驱动刷新；
-## 卡组/敌人目前是占位配置，阶段 3 接入 RunState 后替换。
+## 卡组/敌人由 RunState 与 StoryState 配置。
 
 const EnemyLoader := preload("res://scripts/data/enemy_loader.gd")
 const DeckLoader := preload("res://scripts/data/deck_loader.gd")

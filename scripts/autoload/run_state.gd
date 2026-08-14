@@ -6,8 +6,6 @@ var selected_deck_id: String = ""
 ## 整局腐化值：Demo 阶段由主菜单固定给定（腐化流入口 = 10，纯净流 = 0），
 ## 战斗中不变化，腐化卡按该值缩放（如「深渊凝视」8 + 1×腐化）。
 var corruption: int = 0
-## 剧情测试模式：为 true 时跳过所有战斗节点，直接按胜利推进剧情。
-var skip_battles: bool = false
 ## 局内牌组（跨战斗累积）：新故事开始时清空，第一场战斗从所选预设写入，
 ## 之后每次卡牌奖励把新卡追加进来。为空时战斗回退到按预设加载。
 var current_deck: Array[String] = []

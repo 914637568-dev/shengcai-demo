@@ -7,9 +7,6 @@ func _ready() -> void:
 	# 并清掉上一局残留的音乐（从结局返回时 AudioManager 仍在播放）
 	AudioManager.stop_bgm()
 
-func _on_start_pressed() -> void:
-	print("开始游戏：尚未实现（阶段 2 战斗切片完成后接入）")
-
 ## Demo 双入口：选择卡组后进入战斗切片（正式流程接入后由调查官选择替代）
 func _on_pure_deck_pressed() -> void:
 	RunState.selected_deck_id = "pure_miracle"

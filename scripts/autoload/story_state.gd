@@ -225,20 +225,6 @@ func advance_from_battle() -> bool:
 		return false
 	return go_to(next_node)
 
-## 剧情测试：跳过当前待开战斗，按胜利推进（胜利奖励卡照常入组）。
-func skip_battle() -> bool:
-	var next_node := _battle_next_node
-	_battle_next_node = ""
-	var victory_card := str(_pending_battle.get("victory_card", ""))
-	_pending_battle.clear()
-	if next_node.is_empty():
-		return false
-	if not victory_card.is_empty():
-		var run_state: Variant = _resolve_run_state()
-		if run_state != null:
-			run_state.add_card_to_deck(victory_card)
-	return go_to(next_node)
-
 ## 按条件选择结局变体：先匹配非 default，全部不匹配时回退 default
 func pick_variant(node: Dictionary) -> Dictionary:
 	var fallback: Dictionary = {}
