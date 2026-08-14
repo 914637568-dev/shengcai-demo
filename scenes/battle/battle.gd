@@ -70,6 +70,8 @@ var _enemy_bar_tween: Tween
 ## M6：输入锁——出牌动画期间忽略新点击，防止连点秒出多张
 var _is_animating := false
 var _hand_locked := false
+## 长按遗物操作：记录每张手牌是否已触发长按，避免长按后又触发普通出牌。
+var _long_press_triggered: Dictionary = {}
 ## M6：合成音效播放器（占位，阶段 5 换正式音源）
 var _sfx_play: AudioStreamPlayer
 var _sfx_hit: AudioStreamPlayer
@@ -300,6 +302,10 @@ func _on_end_turn_pressed() -> void:
 func _on_card_button_pressed(hand_index: int) -> void:
 	if _is_animating or not _is_running:
 		return
+	# 长按遗物操作已经触发时，不再当作普通出牌
+	if _long_press_triggered.get(hand_index, false):
+		_long_press_triggered[hand_index] = false
+		return
 	if _controller == null or hand_index < 0 or hand_index >= _controller.deck.hand.size():
 		return
 	var card := _controller.deck.hand[hand_index]
@@ -452,6 +458,14 @@ func _create_hand_card(card: CardData, hand_index: int) -> Control:
 	art_button.disabled = not _is_running or _hand_locked
 	art_button.pressed.connect(_on_card_button_pressed.bind(hand_index))
 	art_button.gui_input.connect(_on_card_gui_input.bind(hand_index))
+	var long_press_timer := Timer.new()
+	long_press_timer.name = "LongPressTimer"
+	long_press_timer.one_shot = true
+	long_press_timer.wait_time = 0.45
+	long_press_timer.timeout.connect(_on_card_long_press.bind(hand_index))
+	art_button.add_child(long_press_timer)
+	art_button.button_down.connect(_on_card_button_down.bind(hand_index, long_press_timer))
+	art_button.button_up.connect(_on_card_button_up.bind(hand_index, long_press_timer))
 	if _controller.locked_card == card:
 		art_button.modulate = Color(1, 0.85, 0.4, 1)
 	wrapper.add_child(art_button)
@@ -495,13 +509,30 @@ func _card_texture(card: CardData) -> Texture2D:
 		return null
 	return load(card.art_path)
 
-## M10：手牌右键 → 当前流派遗物操作（禁魔锁链锁定、腐化香炉献祭）
+## M10：手牌右键 → 当前流派遗物操作（桌面调试用右键，触屏用长按）
 func _on_card_gui_input(event: InputEvent, hand_index: int) -> void:
 	if not event is InputEventMouseButton:
 		return
 	var mouse_event := event as InputEventMouseButton
 	if not mouse_event.pressed or mouse_event.button_index != MOUSE_BUTTON_RIGHT:
 		return
+	_trigger_relic_action(hand_index)
+
+## 触屏长按：按下时启动计时，抬起时取消。
+func _on_card_button_down(hand_index: int, timer: Timer) -> void:
+	_long_press_triggered[hand_index] = false
+	timer.start()
+
+func _on_card_button_up(_hand_index: int, timer: Timer) -> void:
+	timer.stop()
+
+## 长按计时到点：触发遗物操作。
+func _on_card_long_press(hand_index: int) -> void:
+	_long_press_triggered[hand_index] = true
+	_trigger_relic_action(hand_index)
+
+## 当前流派遗物操作（禁魔锁链锁定、腐化香炉献祭）
+func _trigger_relic_action(hand_index: int) -> void:
 	if _controller == null or not _is_running or _hand_locked:
 		return
 	if _controller.has_relic("mana_lock_chain"):

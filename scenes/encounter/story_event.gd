@@ -102,7 +102,7 @@ func _build_choices(choices: Array) -> void:
 			continue
 		var button := Button.new()
 		button.text = str(choice.get("label", ""))
-		button.custom_minimum_size = Vector2(0, 46)
+		button.custom_minimum_size = Vector2(0, 64)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		button.pressed.connect(_on_choice_pressed.bind(choice))
 		if _is_clue_choice(choice):
@@ -303,7 +303,7 @@ func _set_story_image(image_path: String) -> void:
 func _build_return_button() -> void:
 	var button := Button.new()
 	button.text = "返回主菜单"
-	button.custom_minimum_size = Vector2(0, 46)
+	button.custom_minimum_size = Vector2(0, 64)
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	button.pressed.connect(_on_return_menu_pressed)
 	choices_box.add_child(button)

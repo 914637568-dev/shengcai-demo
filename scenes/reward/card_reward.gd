@@ -15,6 +15,8 @@ const RewardGenerator := preload("res://scripts/rewards/reward_generator.gd")
 
 var _offer: Array[Dictionary] = []
 var _selected_combo: Dictionary = {}
+## 长按查看详情：记录每个组合是否已触发长按，避免长按后又触发选择。
+var _combo_long_press: Dictionary = {}
 
 func _ready() -> void:
 	title_label.text = "获得卡牌"
@@ -65,6 +67,14 @@ func _create_combo_card(combo: Dictionary) -> Control:
 		art_button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 		art_button.pressed.connect(_on_combo_pressed.bind(combo))
 		art_button.gui_input.connect(_on_combo_gui_input.bind(combo))
+		var long_press_timer := Timer.new()
+		long_press_timer.name = "LongPressTimer"
+		long_press_timer.one_shot = true
+		long_press_timer.wait_time = 0.45
+		long_press_timer.timeout.connect(_on_combo_long_press.bind(combo))
+		art_button.add_child(long_press_timer)
+		art_button.button_down.connect(_on_combo_button_down.bind(combo, long_press_timer))
+		art_button.button_up.connect(_on_combo_button_up.bind(combo, long_press_timer))
 		art_row.add_child(art_button)
 	wrapper.add_child(art_row)
 
@@ -83,7 +93,7 @@ func _create_combo_card(combo: Dictionary) -> Control:
 	var choose := Button.new()
 	choose.name = "ChooseButton"
 	choose.text = "选择这组"
-	choose.custom_minimum_size = Vector2(180, 42)
+	choose.custom_minimum_size = Vector2(180, 64)
 	choose.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	choose.pressed.connect(_on_combo_pressed.bind(combo))
 	wrapper.add_child(choose)
@@ -104,6 +114,10 @@ func _combo_summary_text(combo: Dictionary) -> String:
 	return "\n".join(lines)
 
 func _on_combo_pressed(combo: Dictionary) -> void:
+	# 长按查看详情已经触发时，不再当作选择组合
+	if _combo_long_press.get(str(combo.get("id", "")), false):
+		_combo_long_press[str(combo.get("id", ""))] = false
+		return
 	_selected_combo = combo
 	var lines := PackedStringArray()
 	lines.append("你选择了这组搭配卡：")
@@ -113,13 +127,28 @@ func _on_combo_pressed(combo: Dictionary) -> void:
 	gift_text_label.text = "\n".join(lines)
 	gift_overlay.visible = true
 
-## M11：组合按钮右键 → 弹出卡牌详情预览（不改变选择状态）
+## M11：组合按钮右键 → 弹出卡牌详情预览（桌面调试用右键，触屏用长按）
 func _on_combo_gui_input(event: InputEvent, combo: Dictionary) -> void:
 	if not event is InputEventMouseButton:
 		return
 	var mouse_event := event as InputEventMouseButton
 	if not mouse_event.pressed or mouse_event.button_index != MOUSE_BUTTON_RIGHT:
 		return
+	_show_combo_detail(combo)
+
+func _on_combo_button_down(combo: Dictionary, timer: Timer) -> void:
+	_combo_long_press[str(combo.get("id", ""))] = false
+	timer.start()
+
+func _on_combo_button_up(combo: Dictionary, timer: Timer) -> void:
+	timer.stop()
+
+func _on_combo_long_press(combo: Dictionary) -> void:
+	_combo_long_press[str(combo.get("id", ""))] = true
+	_show_combo_detail(combo)
+
+## 弹出卡牌详情预览（不改变选择状态）
+func _show_combo_detail(combo: Dictionary) -> void:
 	var lines := PackedStringArray()
 	for cid in combo.get("cards", []):
 		lines.append("")
